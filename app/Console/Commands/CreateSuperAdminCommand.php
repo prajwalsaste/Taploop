@@ -53,8 +53,8 @@ class CreateSuperAdminCommand extends Command
             return self::FAILURE;
         }
 
-        $password = (string) $this->secret('Enter Super Admin password (min 12 chars, upper/lowercase, number, symbol)');
-        $confirmation = (string) $this->secret('Confirm Super Admin password');
+        $password = $this->promptSecret('Enter Super Admin password (min 12 chars, upper/lowercase, number, symbol)');
+        $confirmation = $this->promptSecret('Confirm Super Admin password');
 
         if ($password === '' || $password !== $confirmation) {
             $password = '';
@@ -113,6 +113,24 @@ class CreateSuperAdminCommand extends Command
         );
 
         return self::SUCCESS;
+    }
+
+    private function promptSecret(string $label): string
+    {
+        $isInteractiveTty = function_exists('stream_isatty') && @stream_isatty(STDIN);
+        if (app()->runningUnitTests() || $isInteractiveTty) {
+            return (string) $this->secret($label);
+        }
+
+        $this->line(" {$label}:");
+        $line = fgets(STDIN);
+        if ($line === false) {
+            return '';
+        }
+
+        $value = rtrim($line, "\r\n");
+
+        return str_starts_with($value, "\xEF\xBB\xBF") ? substr($value, 3) : $value;
     }
 
     private function validatePasswordStrength(string $password, string $email, string $name): ?string
