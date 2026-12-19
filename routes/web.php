@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\SuperAdminBusinessController;
 use App\Http\Controllers\Admin\SuperAdminDashboardController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Customer\CustomerAuthController;
@@ -28,11 +29,13 @@ use App\Http\Controllers\Merchant\SupportController;
 use App\Http\Controllers\Merchant\TeamController;
 use App\Http\Controllers\Merchant\TransactionController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OwnerInvitationController;
 use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\PublicExperienceController;
 use App\Http\Controllers\PwaController;
 use App\Http\Controllers\SolutionController;
 use App\Http\Controllers\Staff\ScannerController;
+use App\Http\Controllers\SupportSessionController;
 use App\Http\Controllers\Webhooks\RazorpayWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -76,6 +79,9 @@ Route::post('/register/business', [AuthController::class, 'registerBusiness'])->
 Route::get('/register/customer', [AuthController::class, 'showCustomerRegister'])->name('register.customer');
 Route::post('/register/customer', [AuthController::class, 'registerCustomer'])->middleware('throttle:public-forms')->name('register.customer.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::get('/owner-invite/{token}', [OwnerInvitationController::class, 'show'])->name('owner_invite.show');
+Route::post('/owner-invite/{token}', [OwnerInvitationController::class, 'accept'])->middleware('throttle:public-forms')->name('owner_invite.accept');
+Route::post('/support-session/exit', [SupportSessionController::class, 'exit'])->middleware('auth')->name('support_session.exit');
 Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])->middleware(['auth', 'signed', 'throttle:6,1'])->name('verification.verify');
 Route::post('/email/verification-notification', [AuthController::class, 'resendVerificationEmail'])->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 
@@ -96,6 +102,24 @@ Route::prefix('admin')
     ->middleware(['auth', 'role:super_admin'])
     ->group(function () {
         Route::get('/', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/businesses', [SuperAdminBusinessController::class, 'index'])->name('businesses.index');
+        Route::get('/businesses/create', [SuperAdminBusinessController::class, 'create'])->name('businesses.create');
+        Route::get('/businesses/check-owner-email', [SuperAdminBusinessController::class, 'checkOwnerEmail'])->name('businesses.check_owner_email');
+        Route::post('/businesses', [SuperAdminBusinessController::class, 'store'])->name('businesses.store');
+        Route::get('/businesses/{tenant}', [SuperAdminBusinessController::class, 'show'])->name('businesses.show');
+        Route::get('/businesses/{tenant}/edit', [SuperAdminBusinessController::class, 'edit'])->name('businesses.edit');
+        Route::put('/businesses/{tenant}', [SuperAdminBusinessController::class, 'update'])->name('businesses.update');
+        Route::patch('/businesses/{tenant}/status', [SuperAdminBusinessController::class, 'updateStatus'])->name('businesses.status');
+        Route::post('/businesses/{tenant}/branches', [SuperAdminBusinessController::class, 'storeBranch'])->name('businesses.branches.store');
+        Route::patch('/businesses/{tenant}/branches/{branch}/toggle', [SuperAdminBusinessController::class, 'toggleBranch'])->name('businesses.branches.toggle');
+        Route::post('/businesses/{tenant}/subscription', [SuperAdminBusinessController::class, 'updateSubscription'])->name('businesses.subscription.update');
+        Route::post('/businesses/{tenant}/invite/resend', [SuperAdminBusinessController::class, 'resendInvite'])->name('businesses.invite.resend');
+        Route::post('/businesses/{tenant}/invite/revoke', [SuperAdminBusinessController::class, 'revokeInvites'])->name('businesses.invite.revoke');
+        Route::post('/businesses/{tenant}/qr', [SuperAdminBusinessController::class, 'storeTag'])->name('businesses.qr.store');
+        Route::patch('/businesses/{tenant}/qr/{tag}/toggle', [SuperAdminBusinessController::class, 'toggleTag'])->name('businesses.qr.toggle');
+        Route::get('/businesses/{tenant}/qr/{tag}/download', [SuperAdminBusinessController::class, 'downloadTag'])->name('businesses.qr.download');
+        Route::get('/businesses/{tenant}/qr/{tag}/poster', [SuperAdminBusinessController::class, 'posterTag'])->name('businesses.qr.poster');
+        Route::post('/businesses/{tenant}/support-access', [SuperAdminBusinessController::class, 'startSupportAccess'])->name('businesses.support_access');
         Route::patch('/tenants/{tenant}', [SuperAdminDashboardController::class, 'updateTenantStatus'])->name('tenants.update');
         Route::get('/plans', [SuperAdminDashboardController::class, 'plans'])->name('plans');
         Route::put('/plans/{plan}', [SuperAdminDashboardController::class, 'updatePlan'])->name('plans.update');

@@ -18,7 +18,11 @@ class Branch extends Model
         'code',
         'address',
         'city',
+        'state',
+        'pin_code',
         'phone',
+        'opening_hours',
+        'closing_hours',
         'qr_token',
         'is_active',
     ];

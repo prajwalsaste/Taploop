@@ -63,6 +63,14 @@
             <h2 class="text-sm font-bold text-stone-950">Business Management &amp; Approval</h2>
             <p class="text-xs text-stone-500">All governance changes are logged in the audit trail.</p>
         </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.businesses.index') }}" class="tl-btn-secondary text-xs">
+                <i data-lucide="list" class="h-3.5 w-3.5"></i> Directory &amp; Filters
+            </a>
+            <a href="{{ route('admin.businesses.create') }}" class="tl-btn-primary text-xs">
+                <i data-lucide="plus" class="h-3.5 w-3.5"></i> Add Business
+            </a>
+        </div>
 
         <form method="GET" action="{{ route('admin.dashboard') }}" class="flex flex-wrap items-center gap-2">
             <input type="text" name="search" value="{{ $search }}" placeholder="Search business..." class="tl-input w-48 py-1.5 text-xs">

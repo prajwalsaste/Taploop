@@ -93,7 +93,7 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'business_name' => ['required', 'string', 'min:2', 'max:160'],
-            'category' => ['required', 'in:cafe,restaurant,hotel,bakery,ice_cream,salon,retail,other'],
+            'category' => ['required', 'in:cafe,restaurant,hotel,resort,bakery,ice_cream,salon,retail,other'],
             'branch_name' => ['required', 'string', 'min:2', 'max:160'],
             'city' => ['nullable', 'string', 'max:100'],
             'owner_name' => ['required', 'string', 'min:2', 'max:160'],
@@ -161,7 +161,7 @@ class AuthController extends Controller
                 'name' => $validated['business_name'] . ' Rewards',
                 'program_type' => $validated['category'] === 'restaurant' ? 'purchase_stamps' : 'visit_stamps',
                 'description' => 'Collect stamps with every visit and enjoy a reward on the house.',
-                'reward_title' => $validated['category'] === 'hotel' ? 'Complimentary Late Check-out or Welcome Drink' : 'Complimentary Signature Item',
+                'reward_title' => in_array($validated['category'], ['hotel', 'resort'], true) ? 'Complimentary Late Check-out or Welcome Drink' : 'Complimentary Signature Item',
                 'reward_description' => 'Redeemable at any ' . $validated['business_name'] . ' counter.',
                 'stamps_required' => $validated['category'] === 'salon' ? 5 : 8,
                 'card_theme' => 'obsidian',
@@ -175,8 +175,8 @@ class AuthController extends Controller
                 'tenant_id' => $tenant->id,
                 'branch_id' => $branch->id,
                 'loyalty_program_id' => $program->id,
-                'label' => $validated['category'] === 'hotel' ? 'Room 101 Smart Tag' : ($branch->name . ' Counter Standee'),
-                'location_label' => $validated['category'] === 'hotel' ? 'Room 101' : 'Front Counter',
+                'label' => in_array($validated['category'], ['hotel', 'resort'], true) ? 'Room 101 Smart Tag' : ($branch->name . ' Counter Standee'),
+                'location_label' => in_array($validated['category'], ['hotel', 'resort'], true) ? 'Room 101' : 'Front Counter',
                 'type' => 'branch_checkin',
                 'tag_type' => 'hybrid',
                 'is_active' => true,

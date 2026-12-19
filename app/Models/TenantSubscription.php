@@ -20,6 +20,7 @@ class TenantSubscription extends Model
         'ends_at',
         'trial_ends_at',
         'auto_renew',
+        'is_complimentary',
         'payment_gateway',
         'gateway_reference',
         'invoice_number',
@@ -45,6 +46,7 @@ class TenantSubscription extends Model
             'ends_at' => 'datetime',
             'trial_ends_at' => 'datetime',
             'auto_renew' => 'boolean',
+            'is_complimentary' => 'boolean',
         ];
     }
 

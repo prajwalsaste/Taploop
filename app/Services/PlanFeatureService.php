@@ -8,6 +8,7 @@ use App\Models\SubscriptionPlan;
 use App\Models\Tenant;
 use App\Models\TenantSubscription;
 use App\Models\User;
+use Carbon\CarbonInterface;
 
 class PlanFeatureService
 {
@@ -113,6 +114,89 @@ class PlanFeatureService
         return $currentStaff < $plan->max_staff;
     }
 
+    public static function ensureDefaultPlans(): void
+    {
+        if (SubscriptionPlan::count() > 0) {
+            return;
+        }
+
+        $defaults = [
+            [
+                'slug' => 'starter',
+                'name' => 'Starter',
+                'tagline' => 'Digital storefront, QR/NFC tags, digital menu & guest feedback.',
+                'monthly_price_inr' => 999,
+                'yearly_price_inr' => 9990,
+                'trial_days' => 14,
+                'max_branches' => 1,
+                'max_staff' => 2,
+                'sort_order' => 1,
+                'is_active' => true,
+                'features' => [
+                    'digital_page' => true,
+                    'qr_tags' => true,
+                    'digital_menu' => true,
+                    'reviews_feedback' => true,
+                    'digital_loyalty' => false,
+                    'customer_crm' => false,
+                    'staff_access' => false,
+                    'advanced_analytics' => false,
+                    'future_automation' => false,
+                ],
+            ],
+            [
+                'slug' => 'growth',
+                'name' => 'Growth',
+                'tagline' => 'Full digital loyalty cards, customer CRM & staff counter scanner.',
+                'monthly_price_inr' => 2499,
+                'yearly_price_inr' => 24990,
+                'trial_days' => 14,
+                'max_branches' => 5,
+                'max_staff' => 15,
+                'sort_order' => 2,
+                'is_active' => true,
+                'features' => [
+                    'digital_page' => true,
+                    'qr_tags' => true,
+                    'digital_menu' => true,
+                    'reviews_feedback' => true,
+                    'digital_loyalty' => true,
+                    'customer_crm' => true,
+                    'staff_access' => true,
+                    'advanced_analytics' => false,
+                    'future_automation' => false,
+                ],
+            ],
+            [
+                'slug' => 'pro',
+                'name' => 'Pro',
+                'tagline' => 'Multi-branch scale, cohort retention analytics & future automations.',
+                'monthly_price_inr' => 4999,
+                'yearly_price_inr' => 49990,
+                'trial_days' => 14,
+                'max_branches' => 25,
+                'max_staff' => 100,
+                'sort_order' => 3,
+                'is_active' => true,
+                'features' => [
+                    'digital_page' => true,
+                    'qr_tags' => true,
+                    'digital_menu' => true,
+                    'reviews_feedback' => true,
+                    'digital_loyalty' => true,
+                    'customer_crm' => true,
+                    'staff_access' => true,
+                    'advanced_analytics' => true,
+                    'future_automation' => true,
+                ],
+            ],
+        ];
+
+        foreach ($defaults as $plan) {
+            SubscriptionPlan::updateOrCreate(['slug' => $plan['slug']], $plan);
+        }
+    }
+
     public function provisionPlan(
         Tenant $tenant,
         SubscriptionPlan $plan,
@@ -120,7 +204,12 @@ class PlanFeatureService
         string $status = 'active',
         ?string $notes = null,
         ?string $gateway = 'manual_local',
-        ?string $gatewayReference = null
+        ?string $gatewayReference = null,
+        ?int $trialDays = null,
+        ?CarbonInterface $startsAt = null,
+        ?CarbonInterface $endsAt = null,
+        bool $isComplimentary = false,
+        ?int $customAmountInr = null
     ): TenantSubscription {
         TenantSubscription::withoutGlobalScope('tenant')
             ->where('tenant_id', $tenant->id)
@@ -128,8 +217,18 @@ class PlanFeatureService
             ->update(['status' => 'replaced', 'ends_at' => now()]);
 
         $amount = $billingCycle === 'yearly' ? $plan->yearly_price_inr : $plan->monthly_price_inr;
-        $durationEnds = $billingCycle === 'yearly' ? now()->addYear() : now()->addMonth();
-        $billedInr = $status === 'trial' ? 0 : $amount;
+        $start = $startsAt ? $startsAt->copy() : now();
+        $effectiveTrialDays = max(1, $trialDays ?? ($plan->trial_days ?: 14));
+        $defaultEnd = $status === 'trial'
+            ? $start->copy()->addDays($effectiveTrialDays)
+            : ($billingCycle === 'yearly' ? $start->copy()->addYear() : $start->copy()->addMonth());
+        $resolvedEnd = $endsAt ? $endsAt->copy() : $defaultEnd;
+        $trialEndsAt = $status === 'trial' ? $resolvedEnd->copy() : null;
+
+        $billedInr = ($status === 'trial' || $isComplimentary)
+            ? 0
+            : ($customAmountInr !== null ? max(0, $customAmountInr) : $amount);
+
         $tax = app(BillingTaxService::class)->calculateForSubscription($tenant, (float) $billedInr);
 
         $sub = TenantSubscription::create([
@@ -138,11 +237,12 @@ class PlanFeatureService
             'billing_cycle' => $billingCycle,
             'status' => $status,
             'amount_inr' => $billedInr,
-            'starts_at' => now(),
-            'ends_at' => $status === 'trial' ? now()->addDays($plan->trial_days) : $durationEnds,
-            'trial_ends_at' => $status === 'trial' ? now()->addDays($plan->trial_days) : null,
+            'starts_at' => $start,
+            'ends_at' => $resolvedEnd,
+            'trial_ends_at' => $trialEndsAt,
             'auto_renew' => false,
-            'payment_gateway' => $gateway,
+            'is_complimentary' => $isComplimentary,
+            'payment_gateway' => $isComplimentary ? 'complimentary' : $gateway,
             'gateway_reference' => $gatewayReference,
             'sac_code' => $tax['sac_code'],
             'taxable_amount_inr' => $tax['taxable_amount_inr'],
@@ -150,7 +250,7 @@ class PlanFeatureService
             'sgst_inr' => $tax['sgst_inr'],
             'igst_inr' => $tax['igst_inr'],
             'total_gst_inr' => $tax['total_gst_inr'],
-            'notes' => $notes ?? 'Activated in TapLoop local billing mode',
+            'notes' => $notes ?? ($isComplimentary ? 'Complimentary plan provisioned by Super Admin' : 'Activated in TapLoop local billing mode'),
         ]);
 
         $sub->update([

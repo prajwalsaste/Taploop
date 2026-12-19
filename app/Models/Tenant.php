@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -23,6 +24,10 @@ class Tenant extends Model
         'accent_color',
         'support_email',
         'support_phone',
+        'address',
+        'city',
+        'state',
+        'pin_code',
         'gstin',
         'billing_legal_name',
         'billing_address',
@@ -46,6 +51,7 @@ class Tenant extends Model
         'trial_ends_at',
         'onboarding_completed_at',
         'published_at',
+        'archived_at',
         'settings',
     ];
 
@@ -57,6 +63,7 @@ class Tenant extends Model
             'trial_ends_at' => 'datetime',
             'onboarding_completed_at' => 'datetime',
             'published_at' => 'datetime',
+            'archived_at' => 'datetime',
             'social_links' => 'array',
             'experience_config' => 'array',
             'industry_config' => 'array',
@@ -75,6 +82,16 @@ class Tenant extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    public function owner(): HasOne
+    {
+        return $this->hasOne(User::class)->where('role', UserRole::BusinessOwner->value);
+    }
+
+    public function ownerInvitations(): HasMany
+    {
+        return $this->hasMany(OwnerInvitation::class)->latest();
     }
 
     public function loyaltyPrograms(): HasMany
@@ -176,6 +193,7 @@ class Tenant extends Model
             'cafe' => 'Cafe & Coffee Bar',
             'restaurant' => 'Restaurant & Dining',
             'hotel' => 'Hotel & Hospitality',
+            'resort' => 'Resort & Retreat',
             'bakery' => 'Artisan Bakery',
             'ice_cream' => 'Ice Cream & Gelato',
             'salon' => 'Salon & Wellness',
@@ -191,12 +209,19 @@ class Tenant extends Model
 
     public function isHotel(): bool
     {
-        return $this->category === 'hotel';
+        return in_array($this->category, ['hotel', 'resort'], true);
+    }
+
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
     }
 
     public function isActive(): bool
     {
-        return $this->is_approved && in_array($this->status, ['active', 'trial'], true);
+        return $this->archived_at === null
+            && $this->is_approved
+            && in_array($this->status, ['active', 'trial'], true);
     }
 
     public static function contrastTextColor(?string $hex): string
@@ -335,7 +360,7 @@ class Tenant extends Model
     public function industryConfig(): array
     {
         $defaults = match ($this->category) {
-            'hotel' => [
+            'hotel', 'resort' => [
                 'breakfast_timings' => '7:00 AM – 10:30 AM (Ground Level Conservatory)',
                 'checkout_time' => '11:00 AM (Express checkout at reception or dial 9)',
                 'reception_phone' => $this->support_phone ?: '+91 22 4890 1200',
@@ -363,13 +388,13 @@ class Tenant extends Model
     public function experienceConfig(bool $preferDraft = false): array
     {
         $defaultPreset = match ($this->category) {
-            'hotel' => 'boutique_hotel',
+            'hotel', 'resort' => 'boutique_hotel',
             'restaurant' => 'modern_bistro',
             'salon', 'retail' => 'contemporary_luxe',
             default => 'artisan_coffee',
         };
         $defaultTypo = match ($this->category) {
-            'hotel', 'restaurant' => 'cormorant',
+            'hotel', 'resort', 'restaurant' => 'cormorant',
             'salon', 'retail' => 'dm_sans',
             default => 'playfair',
         };

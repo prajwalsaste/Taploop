@@ -107,6 +107,11 @@ class User extends Authenticatable
         return $this->role === UserRole::Customer;
     }
 
+    public function ownerInvitations(): HasMany
+    {
+        return $this->hasMany(OwnerInvitation::class)->latest();
+    }
+
     public function dashboardUrl(): string
     {
         return route($this->role->dashboardRoute());

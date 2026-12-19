@@ -43,7 +43,13 @@
                 <div class="space-y-0.5">
                     <p class="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-500">Platform</p>
                     <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.dashboard') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                        <i data-lucide="layout-dashboard" class="h-4 w-4"></i> Businesses &amp; Health
+                        <i data-lucide="layout-dashboard" class="h-4 w-4"></i> Overview &amp; Health
+                    </a>
+                    <a href="{{ route('admin.businesses.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.businesses.index', 'admin.businesses.show', 'admin.businesses.edit') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
+                        <i data-lucide="building-2" class="h-4 w-4"></i> Businesses
+                    </a>
+                    <a href="{{ route('admin.businesses.create') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.businesses.create') ? 'bg-emerald-600 text-white' : 'text-emerald-300 hover:bg-emerald-500/15 hover:text-emerald-200' }}">
+                        <i data-lucide="plus-circle" class="h-4 w-4"></i> Add Business
                     </a>
                     <a href="{{ route('admin.branches') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.branches') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
                         <i data-lucide="store" class="h-4 w-4"></i> Branches
@@ -276,6 +282,28 @@
 
         <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
             <div class="mx-auto max-w-7xl">
+                @if (session(\App\Http\Controllers\SupportSessionController::SESSION_IMPERSONATOR_ID))
+                    <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+                        <div class="flex items-start gap-2.5">
+                            <i data-lucide="shield-alert" class="mt-0.5 h-4 w-4 shrink-0 text-amber-700"></i>
+                            <div>
+                                <p class="font-semibold">
+                                    Audited Support Session active for {{ $user->tenant?->name ?? 'Business' }}
+                                </p>
+                                <p class="mt-0.5 text-amber-800">
+                                    Operator: {{ session(\App\Http\Controllers\SupportSessionController::SESSION_IMPERSONATOR_NAME) }} · Started {{ session(\App\Http\Controllers\SupportSessionController::SESSION_STARTED_AT) }} · Reason: {{ session(\App\Http\Controllers\SupportSessionController::SESSION_REASON) }}
+                                </p>
+                            </div>
+                        </div>
+                        <form method="POST" action="{{ route('support_session.exit') }}">
+                            @csrf
+                            <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-950">
+                                <i data-lucide="log-out" class="h-3.5 w-3.5"></i> Exit Support Session
+                            </button>
+                        </form>
+                    </div>
+                @endif
+
                 @if ($user->isBusinessOwner() && ! $user->hasVerifiedEmail())
                     <div class="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-950">
                         <span><strong>Verify your business email ({{ $user->email }}):</strong> Confirm ownership to unlock workspace recovery and GST notifications.</span>

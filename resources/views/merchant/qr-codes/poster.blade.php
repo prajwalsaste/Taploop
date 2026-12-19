@@ -8,8 +8,8 @@
 @endphp
 <div class="min-h-screen bg-[#F7F7F5] py-8 px-4" x-data="{ standMode: '{{ $defaultStyle }}' }">
     <div class="no-print mx-auto mb-6 flex max-w-2xl flex-wrap items-center justify-between gap-3">
-        <a href="{{ route('merchant.qr.index') }}" class="tl-btn-secondary text-xs">
-            <i data-lucide="arrow-left" class="h-4 w-4"></i> Back to NFC &amp; QR Tags
+        <a href="{{ $backUrl ?? route('merchant.qr.index') }}" class="tl-btn-secondary text-xs">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i> {{ $backLabel ?? 'Back to NFC & QR Tags' }}
         </a>
 
         <div class="inline-flex rounded-lg border border-stone-200 bg-white p-1 text-xs font-semibold">
