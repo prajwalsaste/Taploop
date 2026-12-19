@@ -43,9 +43,11 @@ Route::get('/apple-app-site-association', [PwaController::class, 'appleAppSiteAs
 
 // Public SaaS Website, Solutions, Privacy & Lead Capture
 Route::get('/', [LandingController::class, 'index'])->name('landing');
-Route::get('/dev/mobile-testing', [DevMobileTestController::class, 'show'])->name('dev.mobile_testing');
-Route::get('/dev/design-preview', [DevDesignPreviewController::class, 'index'])->name('dev.design_preview');
-Route::get('/dev/design-preview/{variant}', [DevDesignPreviewController::class, 'frame'])->name('dev.design_preview.frame');
+if (app()->environment(['local', 'testing'])) {
+    Route::get('/dev/mobile-testing', [DevMobileTestController::class, 'show'])->name('dev.mobile_testing');
+    Route::get('/dev/design-preview', [DevDesignPreviewController::class, 'index'])->name('dev.design_preview');
+    Route::get('/dev/design-preview/{variant}', [DevDesignPreviewController::class, 'frame'])->name('dev.design_preview.frame');
+}
 Route::get('/solutions/{industry}', [SolutionController::class, 'show'])->name('solutions.show');
 Route::get('/privacy', [PrivacyController::class, 'policy'])->name('privacy.policy');
 Route::post('/contact', [LandingController::class, 'submitContact'])->middleware('throttle:public-forms')->name('landing.contact');

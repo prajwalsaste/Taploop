@@ -10,7 +10,6 @@ use App\Models\MenuCategory;
 use App\Services\TenantCacheService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ExperienceBuilderController extends Controller
@@ -76,14 +75,12 @@ class ExperienceBuilderController extends Controller
 
         $logoUrl = $tenant->logo_url;
         if ($request->hasFile('logo_file')) {
-            $path = $request->file('logo_file')->store("tenants/{$tenant->id}/branding", 'public');
-            $logoUrl = Storage::url($path);
+            $logoUrl = $this->storeTenantMedia($request->file('logo_file'), "tenants/{$tenant->id}/branding");
         }
 
         $coverUrl = $validated['cover_image_url'] ?? $tenant->cover_image_url;
         if ($request->hasFile('cover_file')) {
-            $path = $request->file('cover_file')->store("tenants/{$tenant->id}/branding", 'public');
-            $coverUrl = Storage::url($path);
+            $coverUrl = $this->storeTenantMedia($request->file('cover_file'), "tenants/{$tenant->id}/branding");
         }
 
         $allowedSections = ['hotel_services', 'loyalty', 'offers', 'menu', 'wifi', 'reviews', 'feedback', 'socials'];

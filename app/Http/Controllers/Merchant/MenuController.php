@@ -8,7 +8,6 @@ use App\Models\MenuItem;
 use App\Services\TenantCacheService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class MenuController extends Controller
@@ -71,8 +70,7 @@ class MenuController extends Controller
 
         $imageUrl = $validated['image_url'] ?? null;
         if ($request->hasFile('image_file')) {
-            $path = $request->file('image_file')->store("tenants/{$user->tenant_id}/menu", 'public');
-            $imageUrl = Storage::url($path);
+            $imageUrl = $this->storeTenantMedia($request->file('image_file'), "tenants/{$user->tenant_id}/menu");
         }
 
         MenuItem::create([
@@ -111,8 +109,7 @@ class MenuController extends Controller
 
         $imageUrl = $validated['image_url'] ?? $item->image_url;
         if ($request->hasFile('image_file')) {
-            $path = $request->file('image_file')->store("tenants/{$request->user()->tenant_id}/menu", 'public');
-            $imageUrl = Storage::url($path);
+            $imageUrl = $this->storeTenantMedia($request->file('image_file'), "tenants/{$request->user()->tenant_id}/menu");
         }
 
         $item->update([

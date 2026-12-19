@@ -1,15 +1,17 @@
 <?php
 
 return [
+    'media_disk' => env('TAPLOOP_MEDIA_DISK', env('MEDIA_DISK', 'public')),
+
     'otp' => [
-        'provider' => env('OTP_PROVIDER', env('TAPLOOP_OTP_PROVIDER', env('APP_ENV', 'local') === 'production' ? 'msg91' : 'dev')),
+        'provider' => env('OTP_PROVIDER', env('TAPLOOP_OTP_PROVIDER', in_array(env('APP_ENV', 'production'), ['local', 'testing'], true) ? 'dev' : 'msg91')),
         'ttl_minutes' => (int) env('OTP_TTL_MINUTES', 5),
         'max_attempts' => (int) env('OTP_MAX_ATTEMPTS', 5),
         'resend_cooldown_seconds' => (int) env('OTP_RESEND_COOLDOWN_SECONDS', 60),
         'daily_phone_limit' => (int) env('OTP_DAILY_PHONE_LIMIT', 8),
         'ip_hourly_limit' => (int) env('OTP_IP_HOURLY_LIMIT', 15),
         'tenant_daily_limit' => (int) env('OTP_TENANT_DAILY_LIMIT', 200),
-        'dev_expose_code' => env('APP_ENV') !== 'production' && filter_var(env('TAPLOOP_OTP_DEV_EXPOSE', true), FILTER_VALIDATE_BOOLEAN),
+        'dev_expose_code' => in_array(env('APP_ENV'), ['local', 'testing'], true) && filter_var(env('TAPLOOP_OTP_DEV_EXPOSE', true), FILTER_VALIDATE_BOOLEAN),
         'msg91' => [
             'auth_key' => env('MSG91_AUTH_KEY', env('TAPLOOP_SMS_API_KEY')),
             'template_id' => env('MSG91_TEMPLATE_ID', env('TAPLOOP_SMS_TEMPLATE_ID')),
