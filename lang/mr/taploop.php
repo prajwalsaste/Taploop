@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'rewards' => 'रिवॉर्ड्स',
+    'menu' => 'मेनू',
+    'wifi' => 'वाय-फाय',
+    'feedback' => 'अभिप्राय',
+    'stay_services' => 'रूम सेवा व माहिती',
+    'join_rewards' => 'रिवॉर्ड्समध्ये सामील व्हा',
+    'mobile_otp' => 'मोबाईल OTP',
+    'view_card' => 'लॉयल्टी कार्ड पहा',
+    'prices_inr' => 'दर INR (₹) मध्ये',
+    'search_menu' => 'पदार्थ किंवा पेये शोधा...',
+    'all' => 'सर्व',
+    'guest_wifi' => 'गेस्ट वाय-फाय',
+    'copy_password' => 'पासवर्ड कॉपी करा',
+    'wifi_manual_note' => 'पासवर्ड कॉपी करा आणि तुमच्या डिव्हाइसच्या वाय-फाय सेटिंग्जमधून कनेक्ट करा.',
+    'google_review_title' => 'Google रिव्ह्यू द्या',
+    'google_review_note' => 'ऐच्छिक — कोणत्याही अटीशिवाय तुमचा अनुभव शेअर करा.',
+    'open_google_review' => 'Google रिव्ह्यू पेज उघडा',
+    'private_feedback_title' => 'व्यवस्थापनास खाजगी अभिप्राय द्या',
+    'private_feedback_note' => 'सेवा सुधारण्यासाठी मदत करा — हा अभिप्राय पूर्णपणे खाजगी आहे.',
+    'submit_anonymously' => 'नाव न सांगता पाठवा',
+    'send_private_feedback' => 'खाजगी अभिप्राय पाठवा',
+    'hotel_info_timings' => 'हॉटेल माहिती आणि वेळा',
+    'breakfast_timings' => 'न्याहारीची वेळ',
+    'checkout_reception' => 'चेक-आउट आणि रिसेप्शन',
+    'room_requests_title' => 'रूम सर्व्हिस, हाऊसकीपिंग आणि देखभाल',
+    'verify_stay_btn' => 'स्टे सत्यापित करा आणि विनंती उघडा',
+    'submit_room_request' => 'रूम विनंती पाठवा',
+];
+

@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'rewards' => 'Rewards',
+    'menu' => 'Menu',
+    'wifi' => 'Wi-Fi',
+    'feedback' => 'Feedback',
+    'stay_services' => 'Stay & Services',
+    'join_rewards' => 'Join Rewards',
+    'mobile_otp' => 'Mobile OTP',
+    'view_card' => 'View Loyalty Card',
+    'prices_inr' => 'Prices in INR (₹)',
+    'search_menu' => 'Search dishes, drinks, rituals...',
+    'all' => 'All',
+    'guest_wifi' => 'Guest Wi-Fi',
+    'copy_password' => 'Copy Password',
+    'wifi_manual_note' => 'Copy the password and connect manually in your device Wi-Fi settings.',
+    'google_review_title' => 'Leave a Public Google Review',
+    'google_review_note' => 'Optional and unincentivized—share your visit on Google Maps.',
+    'open_google_review' => 'Open Google Review Page',
+    'private_feedback_title' => 'Private Feedback to Management',
+    'private_feedback_note' => 'Helps our team spot issues fast—never gated or rewarded.',
+    'submit_anonymously' => 'Submit anonymously',
+    'send_private_feedback' => 'Send Private Feedback',
+    'hotel_info_timings' => 'Hotel Information & Timings',
+    'breakfast_timings' => 'Breakfast Timings',
+    'checkout_reception' => 'Check-out & Reception',
+    'room_requests_title' => 'Room Service, Housekeeping & Maintenance',
+    'verify_stay_btn' => 'Verify Stay & Unlock Requests',
+    'submit_room_request' => 'Submit Room Request',
+];
+

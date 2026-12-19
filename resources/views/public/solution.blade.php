@@ -1,0 +1,58 @@
+@extends('layouts.app')
+
+@section('title', $data['badge'] . ' — TapLoop Solutions')
+
+@section('body')
+<div class="min-h-screen bg-[#F7F7F5] text-stone-900">
+    <header class="border-b border-stone-200 bg-white">
+        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+            <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white">
+                    <i data-lucide="stamp" class="h-4 w-4"></i>
+                </span>
+                <span class="text-base font-extrabold text-stone-950">TapLoop</span>
+            </a>
+            <div class="hidden items-center gap-4 text-xs font-semibold text-stone-600 md:flex">
+                @foreach ($allIndustries as $slug)
+                    <a href="{{ route('solutions.show', $slug) }}" class="capitalize {{ $slug === $industry ? 'text-emerald-700 underline underline-offset-4' : 'hover:text-stone-950' }}">{{ $slug }}</a>
+                @endforeach
+            </div>
+            <div class="flex items-center gap-2.5">
+                <a href="{{ route('login') }}" class="rounded-lg px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100">Login</a>
+                <a href="{{ route('register.business') }}" class="tl-btn-primary py-2 text-xs">Start Trial</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="border-b border-stone-200 bg-white py-14 sm:py-20">
+        <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <div class="lg:col-span-6">
+                <span class="text-xs font-semibold uppercase tracking-widest text-emerald-700">{{ $data['badge'] }}</span>
+                <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-stone-950 sm:text-4xl">{{ $data['title'] }}</h1>
+                <p class="mt-4 text-base leading-relaxed text-stone-600">{{ $data['subtitle'] }}</p>
+                <div class="mt-7 flex flex-wrap gap-3">
+                    <a href="{{ route('register.business') }}" class="tl-btn-primary">Launch {{ ucfirst($industry) }} Workspace</a>
+                    <a href="{{ route('public.business', $data['sample_slug']) }}" class="tl-btn-secondary">Preview Live Sample Page</a>
+                </div>
+            </div>
+            <div class="overflow-hidden rounded-xl border border-stone-200 lg:col-span-6">
+                <img src="{{ $data['image'] }}" alt="{{ $data['badge'] }}" class="h-72 w-full object-cover sm:h-96">
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <h2 class="text-xl font-extrabold text-stone-950">Key Operational Workflows</h2>
+            <div class="mt-6 grid gap-5 md:grid-cols-3">
+                @foreach ($data['workflows'] as $wf)
+                    <div class="tl-card p-6">
+                        <h3 class="text-base font-bold text-stone-950">{{ $wf['title'] }}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-stone-600">{{ $wf['desc'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+</div>
+@endsection

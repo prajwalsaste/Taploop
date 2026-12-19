@@ -1,0 +1,480 @@
+@extends('layouts.app')
+
+@section('title', 'TapLoop — Hospitality & Retail NFC/QR Loyalty & Guest Experience')
+
+@section('body')
+<div class="min-h-screen bg-[#F7F7F5] text-stone-900" x-data="{ demoModal: false, billing: 'monthly', demoMode: 'customer', openFaq: 0 }">
+    {{-- Header --}}
+    <header x-data="{ mobileNav: false, solOpen: false }" class="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
+        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+            <a href="{{ route('landing') }}" class="flex shrink-0 items-center gap-2.5">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white">
+                    <i data-lucide="stamp" class="h-4 w-4"></i>
+                </span>
+                <span class="text-base font-extrabold tracking-tight text-stone-950">TapLoop</span>
+            </a>
+
+            <nav class="hidden items-center gap-5 whitespace-nowrap text-sm font-medium text-stone-600 lg:flex xl:gap-7">
+                <div class="relative" @mouseenter="solOpen = true" @mouseleave="solOpen = false">
+                    <button type="button" class="inline-flex items-center gap-1 py-2 hover:text-stone-950">
+                        <span>Solutions</span>
+                        <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i>
+                    </button>
+                    <div x-show="solOpen" x-cloak class="absolute left-0 top-full w-56 rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg">
+                        <a href="{{ route('solutions.show', 'cafes') }}" class="block rounded-lg px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50">Cafes &amp; Coffee Bars</a>
+                        <a href="{{ route('solutions.show', 'restaurants') }}" class="block rounded-lg px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50">Restaurants &amp; Dining</a>
+                        <a href="{{ route('solutions.show', 'hotels') }}" class="block rounded-lg px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50">Hotels &amp; Hospitality</a>
+                        <a href="{{ route('solutions.show', 'bakeries') }}" class="block rounded-lg px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50">Bakeries &amp; Patisseries</a>
+                        <a href="{{ route('solutions.show', 'salons') }}" class="block rounded-lg px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50">Salons &amp; Studios</a>
+                    </div>
+                </div>
+                <a href="#walkthrough" class="hover:text-stone-950">How It Works</a>
+                <a href="#hardware" class="hidden hover:text-stone-950 xl:inline">NFC Stands</a>
+                <a href="#pricing" class="hover:text-stone-950">Pricing</a>
+                <a href="#faq" class="hover:text-stone-950">FAQ</a>
+                <a href="#contact" class="hover:text-stone-950">Contact</a>
+            </nav>
+
+            <div class="hidden shrink-0 items-center gap-2 whitespace-nowrap md:flex">
+                @auth
+                    <a href="{{ auth()->user()->dashboardUrl() }}" class="tl-btn-dark">
+                        <span>Open Workspace</span>
+                        <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                    </a>
+                @else
+                    <a href="{{ route('customer.auth') }}" class="hidden rounded-lg px-2.5 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 xl:inline-flex">Customer Wallet</a>
+                    <a href="{{ route('login') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-100">Login</a>
+                    <button type="button" @click="demoModal = true" class="tl-btn-secondary py-2 text-xs">Request Demo</button>
+                    <a href="{{ route('register.business') }}" class="tl-btn-primary py-2">Start Trial</a>
+                @endauth
+            </div>
+
+            <button type="button" @click="mobileNav = !mobileNav" class="rounded-lg border border-stone-200 p-2 text-stone-700 md:hidden" aria-label="Menu">
+                <i data-lucide="menu" class="h-5 w-5"></i>
+            </button>
+        </div>
+
+        <div x-show="mobileNav" x-cloak class="border-t border-stone-200 bg-white px-4 py-4 md:hidden">
+            <div class="flex flex-col gap-2.5 text-sm font-medium text-stone-700">
+                <a href="{{ route('solutions.show', 'cafes') }}" class="py-1">Cafes</a>
+                <a href="{{ route('solutions.show', 'restaurants') }}" class="py-1">Restaurants</a>
+                <a href="{{ route('solutions.show', 'hotels') }}" class="py-1">Hotels</a>
+                <a href="{{ route('solutions.show', 'bakeries') }}" class="py-1">Bakeries</a>
+                <a href="{{ route('solutions.show', 'salons') }}" class="py-1">Salons</a>
+                <a href="#pricing" @click="mobileNav=false" class="py-1">Pricing</a>
+                <div class="mt-2 grid gap-2 border-t border-stone-100 pt-3">
+                    <a href="{{ route('login') }}" class="tl-btn-secondary">Login</a>
+                    <a href="{{ route('register.business') }}" class="tl-btn-primary">Register Business</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {{-- Commercial Product Hero --}}
+    <section class="border-b border-stone-200 bg-white py-14 sm:py-20">
+        <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <div class="lg:col-span-6">
+                <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Hospitality &amp; Local Commerce Platform</p>
+                <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-stone-950 sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
+                    Digital menus, NFC table hubs, and repeat-visit loyalty built for real counters.
+                </h1>
+                <p class="mt-4 max-w-xl text-base leading-relaxed text-stone-600">
+                    TapLoop connects physical NFC stands and printed QR codes to your branded mobile guest page—replacing paper punch cards, cutting menu reprinting, surfacing service feedback early, and giving owners verified visit visibility without changing your POS.
+                </p>
+
+                <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <a href="{{ route('register.business') }}" class="tl-btn-primary px-5 py-3">
+                        <span>Create Business Workspace</span>
+                        <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                    </a>
+                    <button type="button" @click="demoModal = true" class="tl-btn-secondary px-5 py-3">
+                        <i data-lucide="calendar" class="h-4 w-4 text-emerald-700"></i>
+                        <span>Request Guided Demo</span>
+                    </button>
+                </div>
+
+                <dl class="mt-9 grid grid-cols-3 gap-4 border-t border-stone-200 pt-6 text-xs">
+                    <div>
+                        <dt class="font-semibold text-stone-900">App-less Mobile</dt>
+                        <dd class="mt-0.5 text-stone-500">Opens directly in Safari &amp; Chrome</dd>
+                    </div>
+                    <div>
+                        <dt class="font-semibold text-stone-900">Works With Any POS</dt>
+                        <dd class="mt-0.5 text-stone-500">Verify by QR scan or bill reference</dd>
+                    </div>
+                    <div>
+                        <dt class="font-semibold text-stone-900">Multi-Tenant Isolation</dt>
+                        <dd class="mt-0.5 text-stone-500">Per-branch roles &amp; row-locked rewards</dd>
+                    </div>
+                </dl>
+            </div>
+
+            {{-- Dual Product Visual: Owner Dashboard + Customer Mobile Screen --}}
+            <div class="lg:col-span-6">
+                <div class="rounded-xl border border-stone-200 bg-[#F7F7F5] p-4 sm:p-5">
+                    <div class="mb-3 flex items-center justify-between">
+                        <div class="inline-flex rounded-lg border border-stone-200 bg-white p-0.5 text-xs font-semibold">
+                            <button type="button" @click="demoMode = 'customer'" :class="demoMode === 'customer' ? 'bg-stone-900 text-white' : 'text-stone-600'" class="rounded-md px-3 py-1.5 transition">Guest Mobile Page</button>
+                            <button type="button" @click="demoMode = 'loyalty'" :class="demoMode === 'loyalty' ? 'bg-stone-900 text-white' : 'text-stone-600'" class="rounded-md px-3 py-1.5 transition">Digital Card</button>
+                            <button type="button" @click="demoMode = 'owner'" :class="demoMode === 'owner' ? 'bg-stone-900 text-white' : 'text-stone-600'" class="rounded-md px-3 py-1.5 transition">Owner View</button>
+                        </div>
+                        <span class="font-mono text-[11px] text-stone-400">Interactive Preview</span>
+                    </div>
+
+                    {{-- Mode 1: Guest Mobile Experience --}}
+                    <div x-show="demoMode === 'customer'" class="grid gap-4 sm:grid-cols-12">
+                        <div class="overflow-hidden rounded-xl border border-stone-200 bg-white sm:col-span-7">
+                            <div class="relative h-32 bg-stone-900">
+                                <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80" alt="Cafe espresso bar" class="h-full w-full object-cover opacity-80">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                                <div class="absolute bottom-3 left-3.5 text-white">
+                                    <p class="text-sm font-bold">Verve Roasters</p>
+                                    <p class="text-[11px] text-white/80">SoHo Flagship · Table 04 NFC</p>
+                                </div>
+                            </div>
+                            <div class="space-y-2.5 p-3.5 text-xs">
+                                <div class="flex items-center justify-between rounded-lg border border-stone-200 bg-stone-50 px-3 py-2">
+                                    <span class="font-semibold text-stone-900">Iced Oat Cortado</span>
+                                    <span class="font-mono font-bold text-emerald-700">₹290</span>
+                                </div>
+                                <div class="flex items-center justify-between rounded-lg border border-stone-200 bg-stone-50 px-3 py-2">
+                                    <span class="font-semibold text-stone-900">Pistachio Croissant</span>
+                                    <span class="font-mono font-bold text-emerald-700">₹260</span>
+                                </div>
+                                <div class="flex items-center justify-between rounded-lg border border-stone-200 px-3 py-2">
+                                    <span class="text-stone-600">Guest Wi-Fi: <strong class="font-mono text-stone-900">Verve_Guest_5G</strong></span>
+                                    <span class="font-semibold text-emerald-700">Copy</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col justify-between rounded-xl border border-stone-200 bg-[#0F1714] p-4 text-white sm:col-span-5">
+                            <div>
+                                <p class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">Why Guests Use It</p>
+                                <p class="mt-1.5 text-sm font-bold">No app store friction</p>
+                                <p class="mt-1 text-xs leading-relaxed text-stone-400">Menu browsing, Wi-Fi info, and private feedback load in under a second.</p>
+                            </div>
+                            <a href="{{ route('public.business', 'verve-roasters') }}" class="mt-4 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
+                                <span>Open Live Demo</span>
+                                <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    {{-- Mode 2: Digital Loyalty Card --}}
+                    <div x-show="demoMode === 'loyalty'" x-cloak class="rounded-xl border border-stone-200 bg-[#0F1714] p-5 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-wider text-emerald-400">Verve Roast Club</p>
+                                <p class="text-base font-bold">Chloe Bennett · <span class="font-mono text-xs text-stone-400">TL-VRVE-4092</span></p>
+                            </div>
+                            <span class="rounded-md bg-white/10 px-2.5 py-1 font-mono text-xs font-bold">6 / 8 Stamps</span>
+                        </div>
+                        <div class="mt-4 grid grid-cols-4 gap-2.5">
+                            @for ($i = 1; $i <= 8; $i++)
+                                <div class="flex h-11 items-center justify-center rounded-lg border {{ $i <= 6 ? 'border-emerald-500/60 bg-emerald-600/25 text-emerald-300' : 'border-white/10 bg-white/5 text-stone-500' }}">
+                                    <i data-lucide="{{ $i <= 6 ? 'coffee' : 'stamp' }}" class="h-4 w-4"></i>
+                                </div>
+                            @endfor
+                        </div>
+                        <div class="mt-4 flex items-center justify-between rounded-lg border border-amber-400/30 bg-amber-400/10 px-3.5 py-2.5 text-xs">
+                            <span class="font-semibold text-amber-200">Reward: Free Signature Espresso or Cold Brew</span>
+                            <span class="font-mono font-bold text-amber-300">1 READY</span>
+                        </div>
+                    </div>
+
+                    {{-- Mode 3: Owner Dashboard Preview --}}
+                    <div x-show="demoMode === 'owner'" x-cloak class="rounded-xl border border-stone-200 bg-white p-5">
+                        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                            <div>
+                                <p class="text-xs font-bold text-stone-950">Merchant Analytics</p>
+                                <p class="text-[11px] text-stone-500">Distinguishes public scans from verified counter visits</p>
+                            </div>
+                            <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">Live MySQL</span>
+                        </div>
+                        <div class="mt-4 grid grid-cols-3 gap-3 text-xs">
+                            <div class="rounded-lg border border-stone-200 bg-stone-50 p-3">
+                                <p class="text-stone-500">Tag Scans</p>
+                                <p class="mt-1 font-mono text-lg font-bold text-stone-950">Measured</p>
+                            </div>
+                            <div class="rounded-lg border border-stone-200 bg-stone-50 p-3">
+                                <p class="text-stone-500">Verified Visits</p>
+                                <p class="mt-1 font-mono text-lg font-bold text-emerald-700">Staff-Checked</p>
+                            </div>
+                            <div class="rounded-lg border border-stone-200 bg-stone-50 p-3">
+                                <p class="text-stone-500">Redemptions</p>
+                                <p class="mt-1 font-mono text-lg font-bold text-stone-950">Row-Locked</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Operational Value Pillars --}}
+    <section id="walkthrough" class="py-16 sm:py-20">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="max-w-2xl">
+                <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Why Hospitality Teams Adopt TapLoop</p>
+                <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl">Operational clarity from the first table tap to repeat reward redemption.</h2>
+            </div>
+
+            <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+                <div class="tl-card p-5">
+                    <span class="text-xs font-mono font-bold text-emerald-700">01 · REPEAT VISITS</span>
+                    <h3 class="mt-2 text-base font-bold text-stone-950">Replace lost paper cards</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-stone-600">Customers keep their stamp card in their browser wallet, recover it by mobile OTP, and never lose progress.</p>
+                </div>
+                <div class="tl-card p-5">
+                    <span class="text-xs font-mono font-bold text-emerald-700">02 · ZERO REPRINTING</span>
+                    <h3 class="mt-2 text-base font-bold text-stone-950">Live INR digital menus</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-stone-600">Update prices, seasonal specials, Veg/Non-Veg labels, and out-of-stock items in seconds without reprinting.</p>
+                </div>
+                <div class="tl-card p-5">
+                    <span class="text-xs font-mono font-bold text-emerald-700">03 · EARLY FEEDBACK</span>
+                    <h3 class="mt-2 text-base font-bold text-stone-950">Catch service issues privately</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-stone-600">Guests share honest 1–5 star feedback directly with managers—kept separate from unincentivized Google reviews.</p>
+                </div>
+                <div class="tl-card p-5">
+                    <span class="text-xs font-mono font-bold text-emerald-700">04 · REAL TELEMETRY</span>
+                    <h3 class="mt-2 text-base font-bold text-stone-950">Verify activity across branches</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-stone-600">Compare public QR/NFC scans against staff-verified stamps, redemption rates, and menu engagement.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- NFC Smart Stand & Industry Solutions --}}
+    <section id="hardware" class="border-y border-stone-200 bg-white py-16 sm:py-20">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="grid items-center gap-10 lg:grid-cols-12">
+                <div class="overflow-hidden rounded-xl border border-stone-200 lg:col-span-5">
+                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=80" alt="Hospitality table experience" class="h-72 w-full object-cover sm:h-80">
+                </div>
+                <div class="lg:col-span-7">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">NFC Smart Stands &amp; Industry Workflows</p>
+                    <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl">Configured for cafes, restaurants, hotels, bakeries, and salons.</h2>
+                    <p class="mt-3 text-sm leading-relaxed text-stone-600">
+                        Every counter standee, table puck, or hotel room plaque links to a dedicated TapLoop URL. Public scans open the guest page safely; staff counter verification protects stamp issuance, and hotel room requests require an active Stay Access Code.
+                    </p>
+
+                    <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        <a href="{{ route('solutions.show', 'cafes') }}" class="rounded-lg border border-stone-200 bg-[#F7F7F5] p-3.5 hover:border-emerald-600">
+                            <p class="text-sm font-bold text-stone-950">Cafes</p>
+                            <p class="mt-0.5 text-xs text-stone-600">Coffee stamps, Wi-Fi &amp; rush scanner →</p>
+                        </a>
+                        <a href="{{ route('solutions.show', 'restaurants') }}" class="rounded-lg border border-stone-200 bg-[#F7F7F5] p-3.5 hover:border-emerald-600">
+                            <p class="text-sm font-bold text-stone-950">Restaurants</p>
+                            <p class="mt-0.5 text-xs text-stone-600">Table QR menus &amp; spend points →</p>
+                        </a>
+                        <a href="{{ route('solutions.show', 'hotels') }}" class="rounded-lg border border-stone-200 bg-[#F7F7F5] p-3.5 hover:border-emerald-600">
+                            <p class="text-sm font-bold text-stone-950">Hotels</p>
+                            <p class="mt-0.5 text-xs text-stone-600">Room tags &amp; stay-verified requests →</p>
+                        </a>
+                        <a href="{{ route('solutions.show', 'bakeries') }}" class="rounded-lg border border-stone-200 bg-[#F7F7F5] p-3.5 hover:border-emerald-600">
+                            <p class="text-sm font-bold text-stone-950">Bakeries</p>
+                            <p class="mt-0.5 text-xs text-stone-600">Visual bake menus &amp; box rewards →</p>
+                        </a>
+                        <a href="{{ route('solutions.show', 'salons') }}" class="rounded-lg border border-stone-200 bg-[#F7F7F5] p-3.5 hover:border-emerald-600">
+                            <p class="text-sm font-bold text-stone-950">Salons</p>
+                            <p class="mt-0.5 text-xs text-stone-600">Visit milestones &amp; private care →</p>
+                        </a>
+                        <a href="{{ route('public.business', 'azure-grand-hotel') }}" class="rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 hover:border-emerald-600">
+                            <p class="text-sm font-bold text-emerald-950">Live Hotel Demo</p>
+                            <p class="mt-0.5 text-xs text-emerald-800">Preview Azure Grand Hotel →</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Live Sample Businesses --}}
+    <section class="py-16 sm:py-20">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Live Multi-Tenant Demo Storefronts</p>
+                    <h2 class="mt-1.5 text-2xl font-extrabold tracking-tight text-stone-950">Same platform infrastructure. Distinct brand experiences.</h2>
+                </div>
+            </div>
+
+            <div class="mt-8 grid gap-6 md:grid-cols-3">
+                @foreach ($showcaseTenants as $tenant)
+                    <div class="tl-card overflow-hidden">
+                        <div class="relative h-40 bg-stone-900">
+                            @if ($tenant->cover_image_url)
+                                <img src="{{ $tenant->cover_image_url }}" alt="{{ $tenant->name }}" class="h-full w-full object-cover">
+                            @endif
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent"></div>
+                            <div class="absolute bottom-3 left-4 right-4 text-white">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">{{ $tenant->categoryLabel() }}</span>
+                                <h3 class="text-base font-bold">{{ $tenant->name }}</h3>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <p class="text-xs leading-relaxed text-stone-600">{{ $tenant->tagline }}</p>
+                            <div class="mt-4 flex gap-2">
+                                <a href="{{ route('public.business', $tenant->slug) }}" class="tl-btn-dark flex-1 py-2 text-xs">Open Customer Page</a>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- Pricing --}}
+    <section id="pricing" class="border-y border-stone-200 bg-white py-16 sm:py-20">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Transparent Subscription Plans</p>
+                    <h2 class="mt-1.5 text-2xl font-extrabold tracking-tight text-stone-950">Start with a 14-day free trial.</h2>
+                </div>
+                <div class="inline-flex rounded-lg border border-stone-200 bg-[#F7F7F5] p-1 text-xs font-semibold">
+                    <button type="button" @click="billing = 'monthly'" :class="billing === 'monthly' ? 'bg-white text-stone-950 shadow-2xs' : 'text-stone-600'" class="rounded-md px-3.5 py-1.5">Monthly</button>
+                    <button type="button" @click="billing = 'yearly'" :class="billing === 'yearly' ? 'bg-white text-stone-950 shadow-2xs' : 'text-stone-600'" class="rounded-md px-3.5 py-1.5">Yearly</button>
+                </div>
+            </div>
+
+            <div class="mt-8 grid gap-6 lg:grid-cols-3">
+                @foreach ($plans as $plan)
+                    @php $featured = $plan->slug === 'growth'; @endphp
+                    <div class="flex flex-col justify-between rounded-xl p-6 {{ $featured ? 'border-2 border-emerald-700 bg-[#0F1714] text-white' : 'border border-stone-200 bg-[#F7F7F5] text-stone-900' }}">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-bold">{{ $plan->name }}</h3>
+                                @if ($featured)
+                                    <span class="rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Most Chosen</span>
+                                @endif
+                            </div>
+                            <p class="mt-1 text-xs {{ $featured ? 'text-stone-400' : 'text-stone-600' }}">{{ $plan->tagline }}</p>
+                            <div class="mt-5 flex items-baseline gap-1">
+                                <span class="tabular-nums text-3xl font-extrabold" x-text="billing === 'monthly' ? '₹{{ number_format($plan->monthly_price_inr) }}' : '₹{{ number_format($plan->yearly_price_inr) }}'"></span>
+                                <span class="text-xs {{ $featured ? 'text-stone-400' : 'text-stone-500' }}" x-text="billing === 'monthly' ? '/month' : '/year'"></span>
+                            </div>
+                            <p class="mt-1 text-xs {{ $featured ? 'text-emerald-300' : 'text-emerald-700' }}">Up to {{ $plan->max_branches }} {{ Str::plural('branch', $plan->max_branches) }} · {{ $plan->max_staff }} {{ Str::plural('staff seat', $plan->max_staff) }}</p>
+
+                            <ul class="mt-5 space-y-2 text-xs">
+                                @foreach ($plan->featureLabels() as $key => $label)
+                                    @php $enabled = $plan->hasFeature($key); @endphp
+                                    <li class="flex items-center gap-2 {{ $enabled ? '' : ($featured ? 'text-stone-600 line-through' : 'text-stone-400 line-through') }}">
+                                        <i data-lucide="{{ $enabled ? 'check' : 'x' }}" class="h-3.5 w-3.5 shrink-0 {{ $enabled ? 'text-emerald-500' : 'text-stone-400' }}"></i>
+                                        <span>{{ $label }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+
+                        <a href="{{ route('register.business') }}" class="mt-7 block rounded-lg py-2.5 text-center text-xs font-bold {{ $featured ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'border border-stone-300 bg-white text-stone-900 hover:bg-stone-50' }}">
+                            Start {{ $plan->trial_days }}-Day Trial
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- FAQ & Contact --}}
+    <section id="faq" class="py-16 sm:py-20">
+        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+            <h2 class="text-2xl font-extrabold tracking-tight text-stone-950">Frequently Asked Questions</h2>
+            <div class="mt-6 space-y-2.5">
+                @php
+                    $faqs = [
+                        ['q' => 'Does TapLoop require customers to install an app?', 'a' => 'No. NFC taps and QR scans open your branded customer hub directly in the mobile browser. Customers can view menus immediately and save their digital loyalty pass via mobile OTP or email.'],
+                        ['q' => 'Can a public table QR or hotel room QR be abused to award stamps or submit fake room requests?', 'a' => 'No. Public tags only open your public storefront and count visits. Loyalty stamps can only be issued by authenticated staff, and hotel service requests require verifying an active Stay Access Code issued at check-in.'],
+                        ['q' => 'Does TapLoop work alongside our existing POS?', 'a' => 'Yes. Staff can scan the customer card and optionally enter the POS bill number and INR amount—our backend blocks duplicate bill references automatically.'],
+                        ['q' => 'Do you incentivize Google reviews or hide negative ratings?', 'a' => 'No. Private feedback goes directly to your management inbox, while your official Google review link is shown separately without rewards or gating.'],
+                    ];
+                @endphp
+                @foreach ($faqs as $idx => $faq)
+                    <div class="tl-card">
+                        <button type="button" @click="openFaq = openFaq === {{ $idx }} ? -1 : {{ $idx }}" class="flex w-full items-center justify-between px-5 py-4 text-left text-sm font-bold text-stone-950">
+                            <span>{{ $faq['q'] }}</span>
+                            <i data-lucide="chevron-down" class="h-4 w-4 text-stone-500 transition" :class="openFaq === {{ $idx }} ? 'rotate-180' : ''"></i>
+                        </button>
+                        <div x-show="openFaq === {{ $idx }}" x-cloak class="border-t border-stone-100 px-5 py-3.5 text-sm leading-relaxed text-stone-600">
+                            {{ $faq['a'] }}
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="border-t border-stone-200 bg-white py-16">
+        <div class="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <div class="lg:col-span-5">
+                <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Contact &amp; Pilot Onboarding</p>
+                <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-stone-950">Plan a rollout for your cafe, restaurant, or hotel.</h2>
+                <p class="mt-3 text-sm leading-relaxed text-stone-600">Reach our team at <span class="font-semibold text-stone-900">support@taploop.app</span> or submit the form for NFC stand sizing and multi-branch setup.</p>
+                <button type="button" @click="demoModal = true" class="tl-btn-secondary mt-5 text-xs">Request Guided Demo</button>
+            </div>
+            <div class="tl-card p-6 lg:col-span-7">
+                <form method="POST" action="{{ route('landing.contact') }}" class="space-y-4">
+                    @csrf
+                    <input type="hidden" name="type" value="contact">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="tl-label">Your Name</label>
+                            <input name="name" type="text" required class="tl-input mt-1">
+                        </div>
+                        <div>
+                            <label class="tl-label">Work Email</label>
+                            <input name="email" type="email" required class="tl-input mt-1">
+                        </div>
+                        <div>
+                            <label class="tl-label">Phone</label>
+                            <input name="phone" type="text" class="tl-input mt-1">
+                        </div>
+                        <div>
+                            <label class="tl-label">Business Name</label>
+                            <input name="business_name" type="text" class="tl-input mt-1">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="tl-label">Message</label>
+                        <textarea name="message" rows="3" required class="tl-input mt-1" placeholder="Number of locations, tables, or rooms..."></textarea>
+                    </div>
+                    <button type="submit" class="tl-btn-dark">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    {{-- Demo Modal --}}
+    <div x-show="demoModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4">
+        <div @click.away="demoModal = false" class="w-full max-w-md rounded-xl border border-stone-200 bg-white p-6 shadow-xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-stone-950">Request Live Demo</h3>
+                <button type="button" @click="demoModal = false" class="rounded p-1 text-stone-400 hover:bg-stone-100">✕</button>
+            </div>
+            <form method="POST" action="{{ route('landing.contact') }}" class="mt-4 space-y-3">
+                @csrf
+                <input type="hidden" name="type" value="demo">
+                <input name="name" type="text" required placeholder="Full name" class="tl-input">
+                <input name="email" type="email" required placeholder="Work email" class="tl-input">
+                <input name="phone" type="text" placeholder="Mobile number" class="tl-input">
+                <input name="business_name" type="text" required placeholder="Business / Hotel name" class="tl-input">
+                <textarea name="message" rows="2" required placeholder="Which workflows would you like to review?" class="tl-input"></textarea>
+                <button type="submit" class="tl-btn-primary w-full">Submit Request</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="border-t border-stone-200 bg-[#F7F7F5] py-8">
+        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-stone-500 sm:flex-row sm:px-6 lg:px-8">
+            <span class="font-semibold text-stone-800">TapLoop SaaS</span>
+            <div class="flex flex-wrap gap-5 font-medium text-stone-600">
+                <a href="{{ route('solutions.show', 'cafes') }}" class="hover:text-stone-950">Cafes</a>
+                <a href="{{ route('solutions.show', 'restaurants') }}" class="hover:text-stone-950">Restaurants</a>
+                <a href="{{ route('solutions.show', 'hotels') }}" class="hover:text-stone-950">Hotels</a>
+                <a href="{{ route('privacy.policy') }}" class="hover:text-stone-950">Privacy &amp; Data Policy</a>
+                <a href="{{ route('login') }}" class="hover:text-stone-950">Portal Login</a>
+            </div>
+        </div>
+    </footer>
+</div>
+@endsection
