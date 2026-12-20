@@ -14,6 +14,7 @@ class BusinessOffer extends Model
         'title',
         'description',
         'badge_text',
+        'image_url',
         'valid_until',
         'is_active',
     ];

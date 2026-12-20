@@ -20,6 +20,7 @@ class Tenant extends Model
         'description',
         'logo_url',
         'cover_image_url',
+        'hotel_gallery',
         'primary_color',
         'accent_color',
         'support_email',
@@ -52,6 +53,7 @@ class Tenant extends Model
         'onboarding_completed_at',
         'published_at',
         'archived_at',
+        'idempotency_key',
         'settings',
     ];
 
@@ -65,6 +67,7 @@ class Tenant extends Model
             'published_at' => 'datetime',
             'archived_at' => 'datetime',
             'social_links' => 'array',
+            'hotel_gallery' => 'array',
             'experience_config' => 'array',
             'industry_config' => 'array',
             'draft_experience_config' => 'array',
@@ -250,47 +253,62 @@ class Tenant extends Model
     public static function themePresets(): array
     {
         return [
-            'artisan_coffee' => [
-                'label' => 'Artisan Coffee',
-                'subtitle' => 'Espresso brown, warm ivory & terracotta',
-                'primary_color' => '#292420',
-                'accent_color' => '#B66A4B',
+            'espresso_artisan' => [
+                'label' => 'Espresso Artisan',
+                'subtitle' => 'Warm coffee, cream & earthy serif typography',
+                'primary_color' => '#3A2318',
+                'accent_color' => '#C58A43',
                 'typography' => 'playfair',
-                'canvas' => '#F8F5EF',
+                'canvas' => '#FAF6F0',
                 'surface' => '#FFFDF9',
-                'border' => '#E8E1D8',
+                'border' => '#E8DFD5',
             ],
-            'modern_bistro' => [
-                'label' => 'Modern Bistro',
-                'subtitle' => 'Terracotta plum, champagne & editorial serif',
-                'primary_color' => '#5C2C26',
-                'accent_color' => '#C1A580',
+            'boutique_luxury' => [
+                'label' => 'Boutique Luxury',
+                'subtitle' => 'Deep forest green, ivory & refined serif headings',
+                'primary_color' => '#123C32',
+                'accent_color' => '#C58A43',
                 'typography' => 'cormorant',
-                'canvas' => '#F9F5F0',
-                'surface' => '#FFFDFB',
-                'border' => '#E8DFD6',
-            ],
-            'boutique_hotel' => [
-                'label' => 'Boutique Hotel',
-                'subtitle' => 'Mineral obsidian, limestone & champagne gold',
-                'primary_color' => '#1F262A',
-                'accent_color' => '#C1A580',
-                'typography' => 'cormorant',
-                'canvas' => '#F6F4EF',
-                'surface' => '#FCFBF8',
-                'border' => '#E4DFD5',
-            ],
-            'contemporary_luxe' => [
-                'label' => 'Contemporary Luxe',
-                'subtitle' => 'Botanical slate, muted clay & modern sans',
-                'primary_color' => '#3B2844',
-                'accent_color' => '#B66A4B',
-                'typography' => 'dm_sans',
-                'canvas' => '#F9F6F3',
+                'canvas' => '#F7F8F6',
                 'surface' => '#FFFFFF',
-                'border' => '#E8E1DC',
+                'border' => '#E4E9E5',
+            ],
+            'contemporary_cafe' => [
+                'label' => 'Contemporary Cafe',
+                'subtitle' => 'Modern typography, warm terracotta & editorial imagery',
+                'primary_color' => '#B65A3A',
+                'accent_color' => '#17221D',
+                'typography' => 'dm_sans',
+                'canvas' => '#FAF7F4',
+                'surface' => '#FFFFFF',
+                'border' => '#EAE2DA',
+            ],
+            'hotel_signature' => [
+                'label' => 'Hotel Signature',
+                'subtitle' => 'Elegant photography, navy, champagne & white',
+                'primary_color' => '#16243A',
+                'accent_color' => '#C9A96E',
+                'typography' => 'cormorant',
+                'canvas' => '#F6F7F9',
+                'surface' => '#FFFFFF',
+                'border' => '#E2E6EC',
             ],
         ];
+    }
+
+    /**
+     * Resolve legacy or canonical theme key cleanly.
+     */
+    public static function resolveThemeKey(?string $key): string
+    {
+        return match ($key) {
+            'artisan_coffee' => 'espresso_artisan',
+            'modern_bistro' => 'contemporary_cafe',
+            'boutique_hotel' => 'hotel_signature',
+            'contemporary_luxe' => 'boutique_luxury',
+            'espresso_artisan', 'boutique_luxury', 'contemporary_cafe', 'hotel_signature' => $key,
+            default => 'boutique_luxury',
+        };
     }
 
     /**
@@ -301,9 +319,9 @@ class Tenant extends Model
     public function derivePalette(?array $config = null): array
     {
         $cfg = $config ?? $this->experienceConfig();
-        $presetKey = $cfg['theme_preset'] ?? 'artisan_coffee';
+        $presetKey = self::resolveThemeKey($cfg['theme_preset'] ?? 'boutique_luxury');
         $presets = self::themePresets();
-        $preset = $presets[$presetKey] ?? $presets['artisan_coffee'];
+        $preset = $presets[$presetKey] ?? $presets['boutique_luxury'];
 
         $primary = $this->primary_color ?: $preset['primary_color'];
         $accent = $this->accent_color ?: $preset['accent_color'];
@@ -362,11 +380,22 @@ class Tenant extends Model
         $defaults = match ($this->category) {
             'hotel', 'resort' => [
                 'breakfast_timings' => '7:00 AM – 10:30 AM (Ground Level Conservatory)',
+                'checkin_time' => '2:00 PM (Early check-in subject to availability)',
                 'checkout_time' => '11:00 AM (Express checkout at reception or dial 9)',
                 'reception_phone' => $this->support_phone ?: '+91 22 4890 1200',
+                'emergency_contact' => $this->support_phone ?: 'Dial 9 / Front Desk 24×7',
                 'housekeeping_enabled' => true,
                 'room_service_enabled' => true,
                 'maintenance_enabled' => true,
+                'facilities' => [
+                    'High-speed Fiber Wi-Fi across suites & lobby',
+                    '24×7 Reception, Concierge & Valet Desk',
+                    'Fitness Studio & Lounge (6:00 AM – 10:00 PM)',
+                ],
+                'local_recommendations' => [
+                    ['name' => 'House Dining & In-Room Menu', 'note' => 'Order directly or check dining timings below.'],
+                    ['name' => 'Travel & Airport Transfers', 'note' => 'Ask concierge 2 hours prior for fixed-fare sedan pickup.'],
+                ],
                 'services_directory' => [
                     ['name' => 'Complimentary Breakfast', 'hours' => '7:00 AM – 10:30 AM', 'note' => 'Buffet & live eggs station'],
                     ['name' => '24/7 Concierge & Luggage Desk', 'hours' => '24 Hours', 'note' => 'Airport transfers & local guides'],
@@ -388,14 +417,15 @@ class Tenant extends Model
     public function experienceConfig(bool $preferDraft = false): array
     {
         $defaultPreset = match ($this->category) {
-            'hotel', 'resort' => 'boutique_hotel',
-            'restaurant' => 'modern_bistro',
-            'salon', 'retail' => 'contemporary_luxe',
-            default => 'artisan_coffee',
+            'hotel', 'resort' => 'hotel_signature',
+            'restaurant' => 'contemporary_cafe',
+            'salon', 'retail' => 'boutique_luxury',
+            default => 'espresso_artisan',
         };
         $defaultTypo = match ($this->category) {
-            'hotel', 'resort', 'restaurant' => 'cormorant',
-            'salon', 'retail' => 'dm_sans',
+            'hotel', 'resort' => 'cormorant',
+            'restaurant' => 'dm_sans',
+            'salon', 'retail' => 'cormorant',
             default => 'playfair',
         };
 
@@ -424,6 +454,7 @@ class Tenant extends Model
             : ($this->experience_config ?? []);
 
         $config = array_merge($defaults, $raw);
+        $config['theme_preset'] = self::resolveThemeKey($config['theme_preset'] ?? $defaultPreset);
 
         $allowed = ['hotel_services', 'loyalty', 'offers', 'menu', 'wifi', 'reviews', 'feedback', 'socials'];
         $order = array_values(array_intersect($config['section_order'] ?? $allowed, $allowed));

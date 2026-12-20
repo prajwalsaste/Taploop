@@ -22,6 +22,7 @@ class LoyaltyProgram extends Model
         'reward_conditions',
         'stamps_required',
         'card_theme',
+        'artwork_url',
         'stamp_icon',
         'min_spend_cents',
         'points_per_100_inr',

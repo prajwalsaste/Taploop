@@ -14,6 +14,7 @@ class MenuCategory extends Model
         'tenant_id',
         'name',
         'description',
+        'image_url',
         'sort_order',
         'is_active',
     ];

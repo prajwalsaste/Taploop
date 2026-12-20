@@ -18,6 +18,7 @@ class MenuItem extends Model
         'price_inr',
         'image_url',
         'diet_type',
+        'variations',
         'is_available',
         'is_featured',
         'sort_order',
@@ -27,6 +28,7 @@ class MenuItem extends Model
     {
         return [
             'price_inr' => 'decimal:2',
+            'variations' => 'array',
             'is_available' => 'boolean',
             'is_featured' => 'boolean',
             'sort_order' => 'integer',

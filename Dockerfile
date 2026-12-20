@@ -89,7 +89,8 @@ RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
     && mkdir -p storage/app/public/tenants storage/app/private storage/app/backups \
                 storage/framework/cache/data storage/framework/sessions \
                 storage/framework/views storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache
+                /tmp/nginx_client_body /var/lib/nginx/tmp/client_body /var/log/nginx /run/nginx \
+    && chown -R www-data:www-data storage bootstrap/cache /tmp/nginx_client_body /var/lib/nginx /var/log/nginx /run/nginx
 
 EXPOSE 8080
 

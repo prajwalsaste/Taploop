@@ -23,6 +23,7 @@ class Branch extends Model
         'phone',
         'opening_hours',
         'closing_hours',
+        'image_url',
         'qr_token',
         'is_active',
     ];

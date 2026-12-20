@@ -17,10 +17,15 @@ mkdir -p \
     /var/www/html/storage/framework/sessions \
     /var/www/html/storage/framework/views \
     /var/www/html/storage/logs \
-    /var/www/html/bootstrap/cache
+    /var/www/html/bootstrap/cache \
+    /tmp/nginx_client_body \
+    /var/lib/nginx/tmp/client_body \
+    /var/log/nginx \
+    /run/nginx
 
-chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /tmp/nginx_client_body /var/lib/nginx /var/log/nginx /run/nginx
 chmod -R ug+rwX,o+rX /var/www/html/storage/app/public
+chmod -R 0755 /tmp/nginx_client_body
 chmod -R ug+rwX /var/www/html/storage/framework /var/www/html/storage/logs /var/www/html/bootstrap/cache
 
 # Idempotently link public/storage to storage/app/public for persistent uploads
