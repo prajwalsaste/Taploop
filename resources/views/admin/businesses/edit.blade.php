@@ -107,18 +107,17 @@
                 <label for="accent_color" class="block text-xs font-semibold text-stone-700">Accent Brand Color</label>
                 <input id="accent_color" name="accent_color" type="text" value="{{ old('accent_color', $tenant->accent_color ?: '#C1A580') }}" required class="tl-input mt-1 font-mono text-xs">
             </div>
-            <div>
-                <label for="logo_file" class="block text-xs font-semibold text-stone-700">Upload New Logo</label>
-                <input id="logo_file" name="logo_file" type="file" accept="image/png,image/jpeg,image/webp" class="mt-1.5 block w-full text-xs text-stone-600">
-            </div>
-            <div>
-                <label for="cover_file" class="block text-xs font-semibold text-stone-700">Upload New Cover Photo</label>
-                <input id="cover_file" name="cover_file" type="file" accept="image/png,image/jpeg,image/webp" class="mt-1.5 block w-full text-xs text-stone-600">
+            <div class="sm:col-span-2">
+                <x-ui.media-uploader name="logo_file" label="Business Logo" profile="logo" :initialUrl="$tenant->logo_url" />
             </div>
             <div class="sm:col-span-2">
-                <label for="cover_image_url" class="block text-xs font-semibold text-stone-700">Or Cover Image URL</label>
-                <input id="cover_image_url" name="cover_image_url" type="url" value="{{ old('cover_image_url', $tenant->cover_image_url) }}" class="tl-input mt-1 text-xs">
+                <x-ui.media-uploader name="cover_file" label="Cover Photo" profile="cover" :initialUrl="$tenant->cover_image_url" />
             </div>
+            @if ($tenant->isHotel())
+                <div class="sm:col-span-2 lg:col-span-4">
+                    <x-ui.media-uploader name="hotel_gallery_files" label="Property &amp; Room Photo Gallery" profile="gallery" :multiple="true" :initialGallery="$tenant->hotel_gallery ?? []" />
+                </div>
+            @endif
             <div class="sm:col-span-2">
                 <label for="welcome_message" class="block text-xs font-semibold text-stone-700">Mobile Welcome Message</label>
                 <input id="welcome_message" name="welcome_message" type="text" value="{{ old('welcome_message', $experienceConfig['welcome_message'] ?? '') }}" class="tl-input mt-1">

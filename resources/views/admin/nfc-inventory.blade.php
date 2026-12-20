@@ -6,21 +6,21 @@
 
 @section('content')
 <div class="grid gap-6 lg:grid-cols-12">
-    <div class="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-2xs lg:col-span-4">
-        <h2 class="text-base font-bold text-stone-950">Provision New Tag</h2>
+    <div class="tl-card p-6 lg:col-span-4">
+        <h2 class="text-base font-bold text-[#17221D]">Provision New Tag</h2>
         <form method="POST" action="{{ route('admin.nfc.store') }}" class="mt-4 space-y-3.5">
             @csrf
             <div>
-                <label class="block text-xs font-bold uppercase text-stone-600">Assign Business</label>
-                <select name="tenant_id" required class="mt-1 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm">
+                <label class="tl-label">Assign Business</label>
+                <select name="tenant_id" required class="tl-input mt-1">
                     @foreach ($tenants as $t)
                         <option value="{{ $t->id }}">{{ $t->name }}</option>
                     @endforeach
                 </select>
             </div>
             <div>
-                <label class="block text-xs font-bold uppercase text-stone-600">Branch (Optional)</label>
-                <select name="branch_id" class="mt-1 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm">
+                <label class="tl-label">Branch (Optional)</label>
+                <select name="branch_id" class="tl-input mt-1">
                     <option value="">All Branches</option>
                     @foreach ($branches as $b)
                         <option value="{{ $b->id }}">{{ $b->tenant?->name }} — {{ $b->name }}</option>
@@ -29,40 +29,40 @@
             </div>
             <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                    <label class="block text-xs font-bold uppercase text-stone-600">Tag Type</label>
-                    <select name="tag_type" class="mt-1 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm">
+                    <label class="tl-label">Tag Type</label>
+                    <select name="tag_type" class="tl-input mt-1">
                         <option value="nfc">NFC Puck</option>
                         <option value="qr">QR Standee</option>
                         <option value="hybrid">Hybrid NFC+QR</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold uppercase text-stone-600">Batch</label>
-                    <input name="batch_code" type="text" placeholder="NFC-2026-B" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 font-mono text-xs">
+                    <label class="tl-label">Batch</label>
+                    <input name="batch_code" type="text" placeholder="NFC-2026-B" class="tl-input mt-1 font-mono text-xs">
                 </div>
             </div>
             <div>
-                <label class="block text-xs font-bold uppercase text-stone-600">Label</label>
-                <input name="label" type="text" required placeholder="Patio Table 08 NFC" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm">
+                <label class="tl-label">Label</label>
+                <input name="label" type="text" required placeholder="Patio Table 08 NFC" class="tl-input mt-1">
             </div>
             <div>
-                <label class="block text-xs font-bold uppercase text-stone-600">Table / Counter Location</label>
-                <input name="location_label" type="text" placeholder="Table 08" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm">
+                <label class="tl-label">Table / Counter Location</label>
+                <input name="location_label" type="text" placeholder="Table 08" class="tl-input mt-1">
             </div>
             <div>
-                <label class="block text-xs font-bold uppercase text-stone-600">Hardware NFC UID (Optional)</label>
-                <input name="tag_uid" type="text" placeholder="04:B2:11:9A:00:12:80" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 font-mono text-xs">
+                <label class="tl-label">Hardware NFC UID (Optional)</label>
+                <input name="tag_uid" type="text" placeholder="04:B2:11:9A:00:12:80" class="tl-input mt-1 font-mono text-xs">
             </div>
-            <button type="submit" class="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Provision Tag</button>
+            <button type="submit" class="tl-btn-primary w-full py-2.5">Provision Tag</button>
         </form>
     </div>
 
-    <div class="rounded-3xl border border-stone-200/90 bg-white shadow-2xs lg:col-span-8">
-        <div class="flex items-center justify-between border-b border-stone-100 px-5 py-4">
-            <h2 class="text-base font-bold text-stone-950">Provisioned Tags ({{ $tags->total() }})</h2>
+    <div class="tl-card overflow-hidden lg:col-span-8">
+        <div class="flex items-center justify-between border-b border-[#E4E9E5] px-5 py-4">
+            <h2 class="text-base font-bold text-[#17221D]">Provisioned Tags ({{ $tags->total() }})</h2>
             <div class="flex gap-1.5 text-xs font-semibold">
                 @foreach (['all' => 'All', 'nfc' => 'NFC', 'qr' => 'QR', 'hybrid' => 'Hybrid'] as $k => $lbl)
-                    <a href="{{ route('admin.nfc', ['type' => $k]) }}" class="rounded-lg px-2.5 py-1 {{ $filter === $k ? 'bg-stone-950 text-white' : 'bg-stone-100 text-stone-600' }}">{{ $lbl }}</a>
+                    <a href="{{ route('admin.nfc', ['type' => $k]) }}" class="rounded-lg px-2.5 py-1 {{ $filter === $k ? 'bg-[#123C32] text-white' : 'bg-[#F7F8F6] text-[#66736D] hover:text-[#17221D]' }}">{{ $lbl }}</a>
                 @endforeach
             </div>
         </div>

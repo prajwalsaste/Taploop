@@ -5,12 +5,12 @@
 @section('page_subtitle', 'Immutable activity stream across tenants, staff scans, and governance actions.')
 
 @section('content')
-<div class="rounded-3xl border border-stone-200/90 bg-white shadow-2xs">
-    <div class="flex items-center justify-between border-b border-stone-100 p-5">
-        <p class="text-sm font-bold text-stone-900">{{ $logs->total() }} entries</p>
+<div class="tl-card">
+    <div class="flex items-center justify-between border-b border-[#E4E9E5] p-5">
+        <p class="text-sm font-bold text-[#17221D]">{{ $logs->total() }} entries</p>
         <form method="GET" action="{{ route('admin.audit') }}" class="flex gap-2">
-            <input type="text" name="action" value="{{ $action }}" placeholder="Filter action (e.g. stamp)..." class="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs">
-            <button type="submit" class="rounded-xl bg-stone-950 px-3.5 py-2 text-xs font-semibold text-white">Filter</button>
+            <input type="text" name="action" value="{{ $action }}" placeholder="Filter action (e.g. stamp)..." class="tl-input w-48 py-1.5 text-xs">
+            <button type="submit" class="tl-btn-primary px-3.5 py-1.5 text-xs">Filter</button>
         </form>
     </div>
     <div class="divide-y divide-stone-100">

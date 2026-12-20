@@ -8,7 +8,7 @@
     $planService = $tenant ? app(\App\Services\PlanFeatureService::class) : null;
 @endphp
 
-<div x-data="{ sidebarOpen: false }" class="min-h-screen bg-[#F7F7F5] lg:flex">
+<div x-data="{ sidebarOpen: false }" class="min-h-screen bg-[#F7F8F6] lg:flex">
     <div
         x-show="sidebarOpen"
         x-cloak
@@ -19,21 +19,21 @@
     {{-- Sidebar --}}
     <aside
         :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-        class="no-print fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-stone-800 bg-[#0F1714] text-stone-200 transition-transform duration-200 lg:static lg:translate-x-0 lg:shrink-0"
+        class="no-print fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#0E2F27] bg-[#123C32] text-white/85 transition-transform duration-200 lg:static lg:translate-x-0 lg:shrink-0"
     >
         <div class="flex h-15 items-center justify-between border-b border-white/10 px-4">
             <a href="{{ $user->dashboardUrl() }}" class="flex items-center gap-2.5 min-w-0">
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#176B54] text-white">
                     <i data-lucide="stamp" class="h-4 w-4"></i>
                 </span>
                 <div class="min-w-0">
                     <span class="block text-sm font-bold tracking-tight text-white">TapLoop</span>
-                    <span class="block truncate text-[11px] text-stone-400">
-                        {{ $isSuperAdmin ? 'Platform Admin' : ($tenant?->name ?? 'Merchant') }}
+                    <span class="block truncate text-[11px] text-white/60">
+                        {{ $isSuperAdmin ? 'Platform Admin' : ($tenant?->name ?? 'Workspace') }}
                     </span>
                 </div>
             </a>
-            <button type="button" @click="sidebarOpen = false" class="rounded-lg p-1.5 text-stone-400 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Close sidebar">
+            <button type="button" @click="sidebarOpen = false" class="rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Close sidebar">
                 <i data-lucide="x" class="h-4 w-4"></i>
             </button>
         </div>
@@ -41,121 +41,112 @@
         <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4 text-[13px]">
             @if ($isSuperAdmin)
                 <div class="space-y-0.5">
-                    <p class="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-500">Platform</p>
-                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.dashboard') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                        <i data-lucide="layout-dashboard" class="h-4 w-4"></i> Overview &amp; Health
+                    <p class="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/45">Platform</p>
+                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.dashboard') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
+                        <i data-lucide="layout-dashboard" class="h-4 w-4"></i> Overview
                     </a>
-                    <a href="{{ route('admin.businesses.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.businesses.index', 'admin.businesses.show', 'admin.businesses.edit') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
+                    <a href="{{ route('admin.businesses.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.businesses.index', 'admin.businesses.show', 'admin.businesses.edit') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
                         <i data-lucide="building-2" class="h-4 w-4"></i> Businesses
                     </a>
-                    <a href="{{ route('admin.businesses.create') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.businesses.create') ? 'bg-emerald-600 text-white' : 'text-emerald-300 hover:bg-emerald-500/15 hover:text-emerald-200' }}">
-                        <i data-lucide="plus-circle" class="h-4 w-4"></i> Add Business
+                    <a href="{{ route('admin.businesses.create') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-semibold transition {{ request()->routeIs('admin.businesses.create') ? 'bg-[#176B54] text-white' : 'bg-white/10 text-white hover:bg-[#176B54]' }}">
+                        <i data-lucide="plus-circle" class="h-4 w-4 text-[#C58A43]"></i> Add Business
                     </a>
-                    <a href="{{ route('admin.branches') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.branches') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
+                    <a href="{{ route('admin.branches') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.branches') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
                         <i data-lucide="store" class="h-4 w-4"></i> Branches
                     </a>
-                    <a href="{{ route('admin.users') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.users') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
+                    <a href="{{ route('admin.users') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.users') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
                         <i data-lucide="users" class="h-4 w-4"></i> Users
                     </a>
                 </div>
 
                 <div class="space-y-0.5">
-                    <p class="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-500">Operations</p>
-                    <a href="{{ route('admin.plans') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.plans') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
+                    <p class="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/45">Commercial &amp; System</p>
+                    <a href="{{ route('admin.plans') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.plans') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
                         <i data-lucide="credit-card" class="h-4 w-4"></i> Plans &amp; Billing
                     </a>
-                    <a href="{{ route('admin.nfc') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.nfc') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
+                    <a href="{{ route('admin.nfc') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.nfc') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
                         <i data-lucide="radio" class="h-4 w-4"></i> NFC Inventory
                     </a>
-                    <a href="{{ route('admin.support') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.support') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                        <i data-lucide="help-circle" class="h-4 w-4"></i> Support &amp; Leads
+                    <a href="{{ route('admin.support') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.support') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
+                        <i data-lucide="help-circle" class="h-4 w-4"></i> Support
                     </a>
-                    <a href="{{ route('admin.audit') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.audit') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
+                    <a href="{{ route('admin.audit') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.audit') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
                         <i data-lucide="history" class="h-4 w-4"></i> Audit Logs
                     </a>
-                    <a href="{{ route('admin.settings') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.settings') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                        <i data-lucide="settings" class="h-4 w-4"></i> Settings &amp; APIs
+                    <a href="{{ route('health') }}" target="_blank" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium text-white/75 transition hover:bg-white/8 hover:text-white">
+                        <i data-lucide="activity" class="h-4 w-4"></i> System Health
+                    </a>
+                    <a href="{{ route('admin.settings') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('admin.settings') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
+                        <i data-lucide="settings" class="h-4 w-4"></i> Settings
                     </a>
                 </div>
             @else
                 @if ($user->role->canManageTenant())
                     <div class="space-y-0.5">
-                        <p class="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-500">Operations</p>
-                        <a href="{{ route('merchant.dashboard') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.dashboard') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                            <i data-lucide="layout-dashboard" class="h-4 w-4"></i> Overview
-                        </a>
-                        <a href="{{ route('merchant.insights.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.insights.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                            <i data-lucide="trending-up" class="h-4 w-4"></i> Insights &amp; ROI
+                        <p class="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/45">Workspace</p>
+                        <a href="{{ route('merchant.dashboard') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.dashboard') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
+                            <i data-lucide="layout-dashboard" class="h-4 w-4"></i> Home
                         </a>
                         @if ($user->isBusinessOwner())
-                            <a href="{{ route('merchant.experience.edit') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.experience.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                                <i data-lucide="smartphone" class="h-4 w-4"></i> Experience Builder
+                            <a href="{{ route('merchant.experience.edit') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.experience.*') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
+                                <i data-lucide="smartphone" class="h-4 w-4"></i> Storefront &amp; Theme
                             </a>
                         @endif
-                        <a href="{{ route('merchant.menu.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.menu.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
+                        <a href="{{ route('merchant.menu.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.menu.*') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
                             <i data-lucide="utensils" class="h-4 w-4"></i> Digital Menu
                         </a>
-                        <a href="{{ route('merchant.qr.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.qr.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                            <i data-lucide="qr-code" class="h-4 w-4"></i> NFC &amp; QR Tags
+                        <a href="{{ route('merchant.qr.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.qr.*') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
+                            <i data-lucide="qr-code" class="h-4 w-4"></i> QR &amp; NFC
                         </a>
-                        <a href="{{ route('merchant.feedback.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.feedback.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                            <i data-lucide="message-square" class="h-4 w-4"></i> Reviews &amp; Wi-Fi
+                        <a href="{{ route('merchant.feedback.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.feedback.*') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
+                            <i data-lucide="wifi" class="h-4 w-4"></i> Guest Wi-Fi &amp; Feedback
                         </a>
                         @if ($tenant?->isHotel())
-                            <a href="{{ route('merchant.hotel.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.hotel.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                                <i data-lucide="building-2" class="h-4 w-4"></i> Hotel Stays &amp; Requests
+                            <a href="{{ route('merchant.hotel.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.hotel.*') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
+                                <i data-lucide="building-2" class="h-4 w-4"></i> Hotel Services
                             </a>
                         @endif
                     </div>
 
                     <div class="space-y-0.5">
-                        <p class="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-500">Loyalty &amp; CRM</p>
-                        <a href="{{ route('merchant.programs.index') }}" class="flex items-center justify-between rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.programs.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
+                        <p class="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/45">Loyalty &amp; Growth</p>
+                        <a href="{{ route('merchant.programs.index') }}" class="flex items-center justify-between rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.programs.*') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
                             <span class="flex items-center gap-2.5"><i data-lucide="award" class="h-4 w-4"></i> Loyalty &amp; Offers</span>
                             @if ($planService && !$planService->hasFeature($tenant, 'digital_loyalty'))
-                                <i data-lucide="lock" class="h-3.5 w-3.5 text-amber-400"></i>
+                                <i data-lucide="lock" class="h-3.5 w-3.5 text-[#C58A43]"></i>
                             @endif
                         </a>
-                        <a href="{{ route('merchant.customers.index') }}" class="flex items-center justify-between rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.customers.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                            <span class="flex items-center gap-2.5"><i data-lucide="users" class="h-4 w-4"></i> Customer CRM</span>
+                        <a href="{{ route('merchant.customers.index') }}" class="flex items-center justify-between rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.customers.*') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
+                            <span class="flex items-center gap-2.5"><i data-lucide="users" class="h-4 w-4"></i> Customers</span>
                             @if ($planService && !$planService->hasFeature($tenant, 'customer_crm'))
-                                <i data-lucide="lock" class="h-3.5 w-3.5 text-amber-400"></i>
+                                <i data-lucide="lock" class="h-3.5 w-3.5 text-[#C58A43]"></i>
                             @endif
                         </a>
-                        <a href="{{ route('merchant.campaigns.index') }}" class="flex items-center justify-between rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.campaigns.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                            <span class="flex items-center gap-2.5"><i data-lucide="send" class="h-4 w-4"></i> Campaigns</span>
-                            @if ($planService && !$planService->hasFeature($tenant, 'customer_crm'))
-                                <i data-lucide="lock" class="h-3.5 w-3.5 text-amber-400"></i>
-                            @endif
-                        </a>
-                        <a href="{{ route('merchant.transactions.index') }}" class="flex items-center justify-between rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.transactions.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
+                        <a href="{{ route('merchant.transactions.index') }}" class="flex items-center justify-between rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.transactions.*') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
                             <span class="flex items-center gap-2.5"><i data-lucide="history" class="h-4 w-4"></i> Transactions</span>
                             @if ($planService && !$planService->hasFeature($tenant, 'customer_crm'))
-                                <i data-lucide="lock" class="h-3.5 w-3.5 text-amber-400"></i>
+                                <i data-lucide="lock" class="h-3.5 w-3.5 text-[#C58A43]"></i>
                             @endif
                         </a>
-                        <a href="{{ route('merchant.analytics.index') }}" class="flex items-center justify-between rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.analytics.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                            <span class="flex items-center gap-2.5"><i data-lucide="bar-chart-3" class="h-4 w-4"></i> Retention Charts</span>
-                            @if ($planService && !$planService->hasFeature($tenant, 'advanced_analytics'))
-                                <i data-lucide="lock" class="h-3.5 w-3.5 text-amber-400"></i>
-                            @endif
+                        <a href="{{ route('merchant.insights.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.insights.*', 'merchant.analytics.*') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
+                            <i data-lucide="bar-chart-3" class="h-4 w-4"></i> Reports
                         </a>
                     </div>
 
                     <div class="space-y-0.5">
-                        <p class="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-500">Workspace</p>
-                        <a href="{{ route('merchant.branches.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.branches.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
+                        <p class="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/45">Administration</p>
+                        <a href="{{ route('merchant.branches.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.branches.*') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
                             <i data-lucide="store" class="h-4 w-4"></i> Branches
                         </a>
-                        <a href="{{ route('merchant.team.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.team.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                            <i data-lucide="user-plus" class="h-4 w-4"></i> Staff &amp; Team
+                        <a href="{{ route('merchant.team.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.team.*') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
+                            <i data-lucide="user-plus" class="h-4 w-4"></i> Staff
                         </a>
                         @if ($user->isBusinessOwner())
-                            <a href="{{ route('merchant.setup') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.setup*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                                <i data-lucide="palette" class="h-4 w-4"></i> Profile &amp; Privacy
+                            <a href="{{ route('merchant.setup') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.setup*') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
+                                <i data-lucide="settings" class="h-4 w-4"></i> Business Settings
                             </a>
-                            <a href="{{ route('merchant.subscription.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.subscription.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">
-                                <i data-lucide="zap" class="h-4 w-4"></i> Plan &amp; Billing
+                            <a href="{{ route('merchant.subscription.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.subscription.*') ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white' }}">
+                                <i data-lucide="credit-card" class="h-4 w-4"></i> Subscription
                             </a>
                         @endif
                         <a href="{{ route('merchant.support.index') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition {{ request()->routeIs('merchant.support.*') ? 'bg-white/10 text-white' : 'text-stone-400 hover:bg-white/5 hover:text-white' }}">

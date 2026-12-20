@@ -43,7 +43,7 @@ class TapLoopAdminBusinessOnboardingTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.businesses.index'))
             ->assertOk()
-            ->assertSee('Business Directory')
+            ->assertSee('Businesses Directory')
             ->assertSee('Add Business');
 
         $this->actingAs($admin)

@@ -35,21 +35,21 @@
 
     @foreach ($plans as $plan)
         @php $isCurrent = $currentPlan && $currentPlan->id === $plan->id; @endphp
-        <div class="flex flex-col justify-between rounded-3xl border p-6 {{ $isCurrent ? 'border-2 border-emerald-600 bg-white shadow-md' : 'border-stone-200 bg-white' }}">
+        <div class="tl-card flex flex-col justify-between p-6 {{ $isCurrent ? 'border-2 border-[#123C32]' : '' }}">
             <div>
                 <div class="flex items-center justify-between">
-                    <h4 class="text-lg font-extrabold text-stone-950">{{ $plan->name }}</h4>
+                    <h4 class="text-lg font-extrabold text-[#17221D]">{{ $plan->name }}</h4>
                     @if ($isCurrent)
-                        <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">Active</span>
+                        <span class="rounded-full bg-[#F4F8F6] px-2.5 py-0.5 text-[11px] font-bold text-[#123C32]">Active</span>
                     @endif
                 </div>
-                <p class="mt-1 text-xs text-stone-500">{{ $plan->tagline }}</p>
-                <p class="mt-4 text-3xl font-extrabold text-stone-950" x-text="cycle === 'monthly' ? '₹{{ number_format($plan->monthly_price_inr) }}/mo' : '₹{{ number_format($plan->yearly_price_inr) }}/yr'"></p>
+                <p class="mt-1 text-xs text-[#66736D]">{{ $plan->tagline }}</p>
+                <p class="mt-4 text-3xl font-extrabold text-[#17221D]" x-text="cycle === 'monthly' ? '₹{{ number_format($plan->monthly_price_inr) }}/mo' : '₹{{ number_format($plan->yearly_price_inr) }}/yr'"></p>
 
                 <ul class="mt-5 space-y-2 text-xs">
                     @foreach ($plan->featureLabels() as $key => $label)
-                        <li class="flex items-center gap-2 {{ $plan->hasFeature($key) ? 'text-stone-800' : 'text-stone-400 line-through' }}">
-                            <i data-lucide="{{ $plan->hasFeature($key) ? 'check' : 'x' }}" class="h-3.5 w-3.5 {{ $plan->hasFeature($key) ? 'text-emerald-600' : 'text-stone-400' }}"></i>
+                        <li class="flex items-center gap-2 {{ $plan->hasFeature($key) ? 'text-[#17221D]' : 'text-[#66736D]/60 line-through' }}">
+                            <i data-lucide="{{ $plan->hasFeature($key) ? 'check' : 'x' }}" class="h-3.5 w-3.5 {{ $plan->hasFeature($key) ? 'text-[#176B54]' : 'text-stone-400' }}"></i>
                             <span>{{ $label }}</span>
                         </li>
                     @endforeach
@@ -60,11 +60,11 @@
                 @csrf
                 <input type="hidden" name="plan_slug" value="{{ $plan->slug }}">
                 <input type="hidden" name="billing_cycle" :value="cycle">
-                <button type="submit" name="mode" value="activate" class="flex-1 rounded-xl py-2.5 text-xs font-bold {{ $isCurrent ? 'bg-stone-100 text-stone-800' : 'bg-emerald-600 text-white hover:bg-emerald-700' }}">
+                <button type="submit" name="mode" value="activate" class="flex-1 rounded-xl py-2.5 text-xs font-bold {{ $isCurrent ? 'border border-[#E4E9E5] bg-[#F7F8F6] text-[#17221D]' : 'tl-btn-primary' }}">
                     {{ $isCurrent ? 'Renew Plan' : 'Switch to ' . $plan->name }}
                 </button>
                 @if (!$isCurrent)
-                    <button type="submit" name="mode" value="trial" class="rounded-xl border border-stone-200 px-3 py-2.5 text-xs font-semibold text-stone-700 hover:bg-stone-50">Trial</button>
+                    <button type="submit" name="mode" value="trial" class="tl-btn-secondary px-3 py-2.5 text-xs">Trial</button>
                 @endif
             </form>
         </div>
@@ -72,12 +72,12 @@
 </div>
 
 {{-- Future Integrations Architecture --}}
-<div class="mt-8 rounded-3xl border border-stone-200/90 bg-white p-6 shadow-2xs">
-    <h3 class="text-base font-bold text-stone-950">Future Integration Architecture</h3>
-    <p class="mt-1 text-xs text-stone-500">Prepared interfaces for native wallets, WhatsApp, Razorpay, and POS connectors. No external credentials are active yet.</p>
+<div class="tl-card mt-8 p-6">
+    <h3 class="text-base font-bold text-[#17221D]">Future Integration Architecture</h3>
+    <p class="mt-1 text-xs text-[#66736D]">Prepared interfaces for native wallets, WhatsApp, Razorpay, and POS connectors. No external credentials are active yet.</p>
     <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($integrationList as $int)
-            <div class="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
+            <div class="rounded-xl border border-[#E4E9E5] bg-[#F7F8F6] p-4">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold uppercase tracking-wider text-stone-500">{{ $int['category'] }}</span>
                     <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase {{ $int['configured'] ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">

@@ -484,9 +484,19 @@
                             <input name="paid_amount_inr" type="number" min="0" placeholder="Plan default" class="tl-input mt-1 text-xs">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-stone-700">Payment Ref / UTR</label>
-                            <input name="gateway_reference" type="text" class="tl-input mt-1 font-mono text-xs">
+                            <label class="block text-xs font-semibold text-stone-700">Payment Channel</label>
+                            <select name="payment_gateway" class="tl-input mt-1 text-xs">
+                                <option value="manual_local">Manual / Cash</option>
+                                <option value="upi">UPI Direct</option>
+                                <option value="bank_transfer">Bank Transfer</option>
+                                <option value="razorpay">Razorpay Invoice</option>
+                                <option value="complimentary">Complimentary</option>
+                            </select>
                         </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700">Payment Ref / UTR</label>
+                        <input name="gateway_reference" type="text" class="tl-input mt-1 font-mono text-xs">
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>

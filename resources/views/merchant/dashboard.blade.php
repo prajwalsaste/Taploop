@@ -55,27 +55,68 @@
     class="space-y-6"
 >
     @if (!empty($setupChecklist) && !($setupComplete ?? true))
-        <div class="tl-card border-emerald-200 bg-emerald-50/40 p-4">
+        @php
+            $doneCount = count(array_filter($setupChecklist));
+            $totalSteps = count($setupChecklist);
+            $checklistItems = [
+                'profile' => ['label' => '1. Business Profile & Contact', 'route' => route('merchant.setup')],
+                'logo' => ['label' => '2. Upload Business Logo', 'route' => route('merchant.setup')],
+                'cover' => ['label' => '3. Upload Cover Photo', 'route' => route('merchant.experience.edit')],
+                'program' => ['label' => '4. Configure Loyalty Card', 'route' => route('merchant.programs.index')],
+                'menu' => ['label' => '5. Add Digital Menu Items', 'route' => route('merchant.menu.index')],
+                'wifi' => ['label' => '6. Set Guest Wi-Fi', 'route' => route('merchant.experience.edit')],
+                'socials' => ['label' => '7. Social & Google Review Link', 'route' => route('merchant.experience.edit')],
+                'qr' => ['label' => '8. Generate Table/Counter QR', 'route' => route('merchant.qr.index')],
+                'published' => ['label' => '9. Publish Live Storefront', 'route' => route('merchant.experience.edit')],
+            ];
+        @endphp
+        <div class="tl-card border-emerald-200/80 bg-[#F4F8F6] p-4 sm:p-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-xs font-bold text-stone-950">Quick Launch Checklist — Complete your storefront in 4 steps</p>
-                <span class="text-[11px] font-semibold text-emerald-800">{{ count(array_filter($setupChecklist)) }}/4 ready</span>
+                <div>
+                    <p class="text-xs font-bold text-[#17221D]">Launch Checklist — Complete your hospitality storefront</p>
+                    <p class="text-[11px] text-[#66736D]">Finish these steps so customers see your full menu, loyalty card, Wi-Fi and review links.</p>
+                </div>
+                <span class="rounded-full bg-[#123C32] px-2.5 py-0.5 text-[11px] font-semibold text-white">{{ $doneCount }}/{{ $totalSteps }} ready</span>
             </div>
-            <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-xs">
-                <a href="{{ route('merchant.experience.edit') }}" class="flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 font-semibold {{ $setupChecklist['branding'] ? 'text-emerald-700' : 'text-stone-800' }}">
-                    <i data-lucide="{{ $setupChecklist['branding'] ? 'check-circle-2' : 'circle' }}" class="h-3.5 w-3.5 shrink-0"></i> 1. Branding &amp; Wi-Fi
-                </a>
-                <a href="{{ route('merchant.menu.index') }}" class="flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 font-semibold {{ $setupChecklist['menu'] ? 'text-emerald-700' : 'text-stone-800' }}">
-                    <i data-lucide="{{ $setupChecklist['menu'] ? 'check-circle-2' : 'circle' }}" class="h-3.5 w-3.5 shrink-0"></i> 2. Digital Menu
-                </a>
-                <a href="{{ route('merchant.programs.index') }}" class="flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 font-semibold {{ $setupChecklist['program'] ? 'text-emerald-700' : 'text-stone-800' }}">
-                    <i data-lucide="{{ $setupChecklist['program'] ? 'check-circle-2' : 'circle' }}" class="h-3.5 w-3.5 shrink-0"></i> 3. Loyalty Card
-                </a>
-                <a href="{{ route('merchant.qr.index') }}" class="flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 font-semibold {{ $setupChecklist['qr'] ? 'text-emerald-700' : 'text-stone-800' }}">
-                    <i data-lucide="{{ $setupChecklist['qr'] ? 'check-circle-2' : 'circle' }}" class="h-3.5 w-3.5 shrink-0"></i> 4. Print QR Stand
-                </a>
+            <div class="mt-3.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+                @foreach ($checklistItems as $key => $item)
+                    @php $checked = (bool) ($setupChecklist[$key] ?? false); @endphp
+                    <a href="{{ $item['route'] }}" class="flex items-center justify-between gap-2 rounded-lg border {{ $checked ? 'border-emerald-200 bg-white text-[#123C32]' : 'border-[#E4E9E5] bg-white text-[#17221D] hover:border-[#123C32]/40' }} px-3 py-2 font-semibold transition">
+                        <span class="flex items-center gap-2 truncate">
+                            <i data-lucide="{{ $checked ? 'check-circle-2' : 'circle' }}" class="h-3.5 w-3.5 shrink-0 {{ $checked ? 'text-[#176B54]' : 'text-[#66736D]' }}"></i>
+                            <span class="truncate">{{ $item['label'] }}</span>
+                        </span>
+                        <i data-lucide="chevron-right" class="h-3.5 w-3.5 shrink-0 text-[#66736D]"></i>
+                    </a>
+                @endforeach
             </div>
         </div>
     @endif
+
+    {{-- Merchant Quick Actions --}}
+    <div class="tl-card p-3 sm:p-4">
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="mr-1 text-[11px] font-semibold uppercase tracking-wider text-[#66736D]">Quick Actions</span>
+            <a href="{{ route('merchant.menu.index') }}" class="tl-btn-secondary py-1.5 text-xs">
+                <i data-lucide="utensils" class="h-3.5 w-3.5 text-[#176B54]"></i> Add Menu Item
+            </a>
+            <a href="{{ route('merchant.customers.index') }}" class="tl-btn-secondary py-1.5 text-xs">
+                <i data-lucide="users" class="h-3.5 w-3.5 text-[#176B54]"></i> Customers
+            </a>
+            <a href="{{ route('staff.scanner') }}" class="tl-btn-primary py-1.5 text-xs">
+                <i data-lucide="scan-line" class="h-3.5 w-3.5"></i> Scan Customer QR
+            </a>
+            <a href="{{ route('merchant.programs.index') }}" class="tl-btn-secondary py-1.5 text-xs">
+                <i data-lucide="award" class="h-3.5 w-3.5 text-[#C58A43]"></i> Loyalty &amp; Rewards
+            </a>
+            <a href="{{ route('merchant.qr.index') }}" class="tl-btn-secondary py-1.5 text-xs">
+                <i data-lucide="qr-code" class="h-3.5 w-3.5 text-[#176B54]"></i> QR &amp; NFC Tags
+            </a>
+            <a href="{{ route('public.business', $tenant->slug) }}" target="_blank" rel="noopener" class="tl-btn-secondary py-1.5 text-xs">
+                <i data-lucide="external-link" class="h-3.5 w-3.5 text-[#66736D]"></i> Preview Storefront
+            </a>
+        </div>
+    </div>
 
     {{-- Date Range & Branch Filters --}}
     <div class="tl-card flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
@@ -112,16 +153,16 @@
 
     {{-- Operational Metric Grid (Explicitly distinguishes Public Scans vs Verified Visits) --}}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <x-ui.stat-card label="Total Members" :value="$stats['total_members']" :hint="$stats['new_customers'] . ' new · ' . $stats['active_members'] . ' active in period'" icon="users" tone="emerald" />
-        <x-ui.stat-card label="Repeat Retention" :value="$stats['retention_rate'] . '%'" :hint="$stats['verified_repeat'] . ' verified repeat customers (2+ stamps)'" icon="trending-up" tone="emerald" />
-        <x-ui.stat-card label="Verified Visits & Stamps" :value="$stats['verified_visits'] . ' visits'" :hint="$stats['stamps_issued'] . ' stamps issued by staff'" icon="stamp" tone="neutral" />
-        <x-ui.stat-card label="Rewards & Redemption" :value="$stats['rewards_redeemed'] . ' / ' . $stats['rewards_earned']" :hint="$stats['redemption_rate'] . '% lifetime redemption rate'" icon="gift" tone="amber" />
+        <x-ui.stat-card label="Total Members" :value="$stats['total_members']" :hint="$stats['new_customers'] . ' joined · ' . $stats['active_members'] . ' stamped in window'" icon="users" tone="emerald" />
+        <x-ui.stat-card label="Repeat Retention" :value="$stats['retention_rate'] . '%'" :hint="$stats['verified_repeat'] . ' members with 2+ verified stamps'" icon="trending-up" tone="emerald" />
+        <x-ui.stat-card label="Verified Visits & Stamps" :value="$stats['verified_visits'] . ' visits'" :hint="$stats['stamps_issued'] . ' stamps awarded at counter'" icon="stamp" tone="neutral" />
+        <x-ui.stat-card label="Rewards & Redemption" :value="$stats['rewards_redeemed'] . ' / ' . $stats['rewards_earned']" :hint="$stats['redemption_rate'] . '% of earned vouchers redeemed'" icon="gift" tone="amber" />
     </div>
 
     <div class="grid gap-4 sm:grid-cols-3">
-        <x-ui.stat-card label="Public Tag Scans" :value="$stats['public_tag_scans']" hint="Public QR/NFC page opens (not purchases)" icon="radio" tone="neutral" />
-        <x-ui.stat-card label="Menu Engagement" :value="$stats['menu_engagement']" :hint="$stats['menu_items_count'] . ' available items tracked'" icon="utensils" tone="neutral" />
-        <x-ui.stat-card label="Private Feedback" :value="($stats['avg_feedback'] ?: '—') . ' ★'" :hint="$stats['feedback_count'] . ' submissions in selected window'" icon="star" tone="amber" />
+        <x-ui.stat-card label="Public Tag Scans" :value="$stats['public_tag_scans']" hint="NFC/QR storefront opens (anonymous until sign-in)" icon="radio" tone="neutral" />
+        <x-ui.stat-card label="Menu Engagement" :value="$stats['menu_engagement']" :hint="$stats['menu_items_count'] . ' available items in digital menu'" icon="utensils" tone="neutral" />
+        <x-ui.stat-card label="Private Feedback" :value="($stats['avg_feedback'] ?: '—') . ' ★'" :hint="$stats['feedback_count'] . ' ratings submitted in selected window'" icon="star" tone="amber" />
     </div>
 
     {{-- Charts + Branch Performance --}}
@@ -211,8 +252,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         data: {
             labels: @json($chartLabels),
             datasets: [
-                { label: 'Verified Visits (Stamps)', data: @json($chartVisits), backgroundColor: '#047857', borderRadius: 4, barThickness: 12 },
-                { label: 'Public Tag Scans', data: @json($chartScans), backgroundColor: '#d6d3d1', borderRadius: 4, barThickness: 12 }
+                { label: 'Verified Visits (Stamps)', data: @json($chartVisits), backgroundColor: '#123C32', borderRadius: 4, barThickness: 12 },
+                { label: 'Public Tag Scans', data: @json($chartScans), backgroundColor: '#C58A43', borderRadius: 4, barThickness: 12 }
             ]
         },
         options: {

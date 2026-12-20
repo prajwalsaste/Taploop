@@ -6,41 +6,41 @@
 
 @section('content')
 <div class="grid gap-6 lg:grid-cols-12">
-    <div class="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-2xs lg:col-span-5">
-        <h2 class="text-base font-bold text-stone-950">General &amp; Governance Settings</h2>
+    <div class="tl-card p-6 lg:col-span-5">
+        <h2 class="text-base font-bold text-[#17221D]">General &amp; Governance Settings</h2>
         <form method="POST" action="{{ route('admin.settings.update') }}" class="mt-4 space-y-4">
             @csrf
             @method('PUT')
             <div>
-                <label class="block text-xs font-bold uppercase text-stone-600">Platform Name</label>
-                <input name="platform_name" type="text" value="{{ $settings['platform_name'] ?? 'TapLoop SaaS' }}" required class="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm">
+                <label class="tl-label">Platform Name</label>
+                <input name="platform_name" type="text" value="{{ $settings['platform_name'] ?? 'TapLoop SaaS' }}" required class="tl-input mt-1">
             </div>
             <div>
-                <label class="block text-xs font-bold uppercase text-stone-600">Support Email</label>
-                <input name="support_email" type="email" value="{{ $settings['support_email'] ?? 'support@taploop.app' }}" required class="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm">
+                <label class="tl-label">Support Email</label>
+                <input name="support_email" type="email" value="{{ $settings['support_email'] ?? 'support@taploop.app' }}" required class="tl-input mt-1">
             </div>
-            <label class="flex items-center gap-2.5 rounded-2xl border border-stone-200 bg-stone-50 p-3.5 text-xs font-semibold text-stone-700">
-                <input type="checkbox" name="auto_approve_businesses" value="1" @checked(($settings['auto_approve_businesses'] ?? '1') === '1') class="rounded border-stone-300 text-emerald-600">
+            <label class="flex items-center gap-2.5 rounded-xl border border-[#E4E9E5] bg-[#F7F8F6] p-3.5 text-xs font-semibold text-[#17221D]">
+                <input type="checkbox" name="auto_approve_businesses" value="1" @checked(($settings['auto_approve_businesses'] ?? '1') === '1') class="rounded border-[#E4E9E5] text-[#123C32]">
                 Auto-approve newly registered businesses
             </label>
-            <button type="submit" class="w-full rounded-xl bg-stone-950 py-2.5 text-sm font-bold text-white hover:bg-stone-800">Save Platform Settings</button>
+            <button type="submit" class="tl-btn-primary w-full py-2.5">Save Platform Settings</button>
         </form>
     </div>
 
-    <div class="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-2xs lg:col-span-7">
-        <h2 class="text-base font-bold text-stone-950">External Integration Interfaces</h2>
-        <p class="text-xs text-stone-500">Clean contracts prepared for future activation without blocking core workflows.</p>
+    <div class="tl-card p-6 lg:col-span-7">
+        <h2 class="text-base font-bold text-[#17221D]">External Integration Interfaces</h2>
+        <p class="text-xs text-[#66736D]">Clean contracts prepared for future activation without blocking core workflows.</p>
         <div class="mt-4 grid gap-3 sm:grid-cols-2">
             @foreach ($integrations as $item)
-                <div class="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
+                <div class="rounded-xl border border-[#E4E9E5] bg-[#F7F8F6] p-4">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-sm font-bold text-stone-950">{{ $item['name'] }}</span>
+                        <span class="text-sm font-bold text-[#17221D]">{{ $item['name'] }}</span>
                         <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase {{ $item['configured'] ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
                             {{ $item['configured'] ? 'Configured' : 'Setup Needed' }}
                         </span>
                     </div>
-                    <p class="mt-1.5 text-xs text-stone-600">{{ $item['description'] }}</p>
-                    <p class="mt-2 font-mono text-[10px] text-stone-400">{{ implode(', ', $item['required_env']) }}</p>
+                    <p class="mt-1.5 text-xs text-[#66736D]">{{ $item['description'] }}</p>
+                    <p class="mt-2 font-mono text-[10px] text-[#66736D]">{{ implode(', ', $item['required_env']) }}</p>
                 </div>
             @endforeach
         </div>

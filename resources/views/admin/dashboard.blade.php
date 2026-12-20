@@ -21,17 +21,22 @@
     </div>
 
     <div class="tl-card p-6 lg:col-span-4">
-        <h2 class="text-sm font-bold text-stone-950">Business Health (30d Activity)</h2>
+        <h2 class="text-sm font-bold text-[#17221D]">Business Health (30d Activity)</h2>
         <div class="mt-4 space-y-2.5 text-xs">
-            @foreach ($tenantHealth as $th)
-                <div class="flex items-center justify-between rounded-lg border border-stone-200 bg-[#F7F7F5] px-3 py-2">
+            @forelse ($tenantHealth as $th)
+                <a href="{{ route('admin.businesses.show', $th) }}" class="flex items-center justify-between rounded-lg border border-[#E4E9E5] bg-[#F7F8F6] px-3 py-2 transition hover:border-[#176B54]/40">
                     <div>
-                        <p class="font-bold text-stone-900">{{ $th->name }}</p>
-                        <p class="text-stone-500">{{ $th->customer_cards_count }} {{ Str::plural('card', $th->customer_cards_count) }} · {{ strtoupper($th->plan) }}</p>
+                        <p class="font-bold text-[#17221D]">{{ $th->name }}</p>
+                        <p class="text-[#66736D]">{{ $th->customer_cards_count }} {{ Str::plural('card', $th->customer_cards_count) }} · {{ strtoupper($th->plan) }}</p>
                     </div>
-                    <span class="font-mono font-bold text-emerald-700">{{ $th->stamps_30d }} stamps</span>
+                    <span class="font-mono font-bold tabular-nums text-[#176B54]">{{ $th->stamps_30d }} stamps</span>
+                </a>
+            @empty
+                <div class="rounded-lg border border-dashed border-[#E4E9E5] p-5 text-center text-[#66736D]">
+                    <p>No active business activity recorded yet.</p>
+                    <a href="{{ route('admin.businesses.create') }}" class="mt-2 inline-block font-semibold text-[#176B54] hover:underline">Onboard First Business →</a>
                 </div>
-            @endforeach
+            @endforelse
         </div>
     </div>
 
@@ -144,7 +149,9 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="px-5 py-10 text-center text-sm text-stone-500">No businesses found.</td>
+                        <td colspan="5" class="px-5 py-10 text-center text-sm text-[#66736D]">
+                            No businesses found. <a href="{{ route('admin.businesses.create') }}" class="font-semibold text-[#176B54] hover:underline">Add Business</a>
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

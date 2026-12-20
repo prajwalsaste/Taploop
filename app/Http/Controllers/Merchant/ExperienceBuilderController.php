@@ -48,7 +48,7 @@ class ExperienceBuilderController extends Controller
             'tagline' => ['nullable', 'string', 'max:255'],
             'welcome_message' => ['nullable', 'string', 'max:255'],
             'button_style' => ['nullable', 'in:solid,outline,pill'],
-            'theme_preset' => ['nullable', 'in:artisan_coffee,modern_bistro,boutique_hotel,contemporary_luxe'],
+            'theme_preset' => ['nullable', 'in:espresso_artisan,boutique_luxury,contemporary_cafe,hotel_signature,artisan_coffee,modern_bistro,boutique_hotel,contemporary_luxe'],
             'typography' => ['nullable', 'in:playfair,cormorant,dm_sans'],
             'description' => ['nullable', 'string', 'max:2000'],
             'primary_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
@@ -67,20 +67,42 @@ class ExperienceBuilderController extends Controller
             'custom_link_url_1' => ['nullable', 'url', 'max:300'],
             'custom_link_label_2' => ['nullable', 'string', 'max:60'],
             'custom_link_url_2' => ['nullable', 'url', 'max:300'],
-            'logo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-            'cover_image_url' => ['nullable', 'url', 'max:500'],
+            'logo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            'hotel_gallery_files' => ['nullable', 'array', 'max:10'],
+            'hotel_gallery_files.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'section_order' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $logoUrl = $tenant->logo_url;
-        if ($request->hasFile('logo_file')) {
-            $logoUrl = $this->storeTenantMedia($request->file('logo_file'), "tenants/{$tenant->id}/branding");
-        }
+        $logoUrl = $this->replaceTenantMedia(
+            $request->file('logo_file'),
+            $tenant->logo_url,
+            "tenants/{$tenant->id}/branding",
+            'logo',
+            $request->boolean('remove_logo_file'),
+            $tenant->id,
+        );
 
-        $coverUrl = $validated['cover_image_url'] ?? $tenant->cover_image_url;
-        if ($request->hasFile('cover_file')) {
-            $coverUrl = $this->storeTenantMedia($request->file('cover_file'), "tenants/{$tenant->id}/branding");
+        $coverUrl = $this->replaceTenantMedia(
+            $request->file('cover_file'),
+            $tenant->cover_image_url,
+            "tenants/{$tenant->id}/branding",
+            'cover',
+            $request->boolean('remove_cover_file'),
+            $tenant->id,
+        );
+
+        $gallery = collect($tenant->hotel_gallery ?? []);
+        if ($request->has('retain_gallery') || $request->hasFile('hotel_gallery_files')) {
+            $retained = collect((array) $request->input('retain_gallery', []))->filter()->values();
+            $removed = $gallery->diff($retained);
+            $newPhotos = collect($request->file('hotel_gallery_files', []))
+                ->map(fn ($file) => $this->storeTenantMedia($file, "tenants/{$tenant->id}/gallery", 'gallery'));
+            $gallery = $retained->merge($newPhotos)->take(12)->values();
+
+            foreach ($removed as $oldUrl) {
+                app(\App\Services\MediaImageService::class)->deleteIfOwnedLocal((string) $oldUrl, $tenant->id);
+            }
         }
 
         $allowedSections = ['hotel_services', 'loyalty', 'offers', 'menu', 'wifi', 'reviews', 'feedback', 'socials'];
@@ -102,7 +124,7 @@ class ExperienceBuilderController extends Controller
         }
 
         $snapshot = [
-            'theme_preset' => $validated['theme_preset'] ?? 'artisan_coffee',
+            'theme_preset' => \App\Models\Tenant::resolveThemeKey($validated['theme_preset'] ?? 'espresso_artisan'),
             'typography' => $validated['typography'] ?? 'playfair',
             'welcome_message' => $validated['welcome_message'] ?? $validated['tagline'] ?? null,
             'button_style' => $validated['button_style'] ?? 'solid',
@@ -129,6 +151,7 @@ class ExperienceBuilderController extends Controller
             'accent_color' => $validated['accent_color'],
             'logo_url' => $logoUrl,
             'cover_image_url' => $coverUrl,
+            'hotel_gallery' => $gallery->all(),
             'google_review_url' => $validated['google_review_url'] ?? null,
             'wifi_ssid' => $validated['wifi_ssid'] ?? null,
             'wifi_password' => $validated['wifi_password'] ?? null,

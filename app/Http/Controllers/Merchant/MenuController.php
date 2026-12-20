@@ -28,12 +28,18 @@ class MenuController extends Controller
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'description' => ['nullable', 'string', 'max:255'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
         ]);
+
+        $imageUrl = $request->hasFile('image_file')
+            ? $this->storeTenantMedia($request->file('image_file'), "tenants/{$request->user()->tenant_id}/categories", 'category')
+            : null;
 
         MenuCategory::create([
             'tenant_id' => $request->user()->tenant_id,
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
+            'image_url' => $imageUrl,
             'sort_order' => $validated['sort_order'] ?? (MenuCategory::count() + 1),
             'is_active' => true,
         ]);
@@ -61,17 +67,16 @@ class MenuController extends Controller
             'description' => ['nullable', 'string', 'max:600'],
             'price_inr' => ['required', 'numeric', 'min:0', 'max:500000'],
             'diet_type' => ['required', 'in:veg,non_veg,vegan'],
+            'variations_text' => ['nullable', 'string', 'max:600'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
-            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'image_url' => ['nullable', 'url', 'max:500'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
         ]);
 
         $category = MenuCategory::findOrFail($validated['menu_category_id']);
 
-        $imageUrl = $validated['image_url'] ?? null;
-        if ($request->hasFile('image_file')) {
-            $imageUrl = $this->storeTenantMedia($request->file('image_file'), "tenants/{$user->tenant_id}/menu");
-        }
+        $imageUrl = $request->hasFile('image_file')
+            ? $this->storeTenantMedia($request->file('image_file'), "tenants/{$user->tenant_id}/menu", 'menu')
+            : null;
 
         MenuItem::create([
             'tenant_id' => $user->tenant_id,
@@ -80,6 +85,7 @@ class MenuController extends Controller
             'description' => $validated['description'] ?? null,
             'price_inr' => $validated['price_inr'],
             'diet_type' => $validated['diet_type'],
+            'variations' => $this->parseVariations($validated['variations_text'] ?? null),
             'image_url' => $imageUrl,
             'is_available' => $request->boolean('is_available', true),
             'is_featured' => $request->boolean('is_featured', false),
@@ -100,17 +106,21 @@ class MenuController extends Controller
             'description' => ['nullable', 'string', 'max:600'],
             'price_inr' => ['required', 'numeric', 'min:0', 'max:500000'],
             'diet_type' => ['required', 'in:veg,non_veg,vegan'],
+            'variations_text' => ['nullable', 'string', 'max:600'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
-            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'image_url' => ['nullable', 'url', 'max:500'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
         ]);
 
         $category = MenuCategory::findOrFail($validated['menu_category_id']);
 
-        $imageUrl = $validated['image_url'] ?? $item->image_url;
-        if ($request->hasFile('image_file')) {
-            $imageUrl = $this->storeTenantMedia($request->file('image_file'), "tenants/{$request->user()->tenant_id}/menu");
-        }
+        $imageUrl = $this->replaceTenantMedia(
+            $request->file('image_file'),
+            $item->image_url,
+            "tenants/{$request->user()->tenant_id}/menu",
+            'menu',
+            $request->boolean('remove_image_file'),
+            $item->tenant_id,
+        );
 
         $item->update([
             'menu_category_id' => $category->id,
@@ -118,6 +128,7 @@ class MenuController extends Controller
             'description' => $validated['description'] ?? null,
             'price_inr' => $validated['price_inr'],
             'diet_type' => $validated['diet_type'],
+            'variations' => $request->has('variations_text') ? $this->parseVariations($validated['variations_text']) : $item->variations,
             'image_url' => $imageUrl,
             'is_available' => $request->boolean('is_available'),
             'is_featured' => $request->boolean('is_featured'),
@@ -140,9 +151,37 @@ class MenuController extends Controller
     public function deleteItem(Request $request, MenuItem $item): RedirectResponse
     {
         abort_unless($item->tenant_id === $request->user()->tenant_id, 403);
+        app(\App\Services\MediaImageService::class)->deleteIfOwnedLocal($item->image_url, $item->tenant_id);
         $item->delete();
         app(TenantCacheService::class)->invalidateTenant($item->tenant_id);
 
         return back()->with('success', 'Menu item deleted.');
+    }
+
+    /**
+     * Parse lines like "Regular: 190 | Large: 260" or comma/newline-separated items.
+     *
+     * @return array<int, array{label: string, price_inr: float}>
+     */
+    private function parseVariations(?string $raw): array
+    {
+        if (! $raw) {
+            return [];
+        }
+
+        $lines = preg_split('/[\r\n|]+/', trim($raw)) ?: [];
+        $parsed = [];
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '' || ! str_contains($line, ':')) {
+                continue;
+            }
+            [$label, $price] = array_map('trim', explode(':', $line, 2));
+            if ($label !== '' && is_numeric($price)) {
+                $parsed[] = ['label' => $label, 'price_inr' => round((float) $price, 2)];
+            }
+        }
+
+        return $parsed;
     }
 }

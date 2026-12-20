@@ -9,11 +9,21 @@
     @if ($canAdd)
     <div class="tl-card p-6 lg:col-span-4">
         <h2 class="text-base font-bold text-stone-950">Add New Branch</h2>
-        <form method="POST" action="{{ route('merchant.branches.store') }}" class="mt-4 space-y-4">
+        <form method="POST" action="{{ route('merchant.branches.store') }}" enctype="multipart/form-data" class="mt-4 space-y-4">
             @csrf
             <div>
                 <label class="tl-label">Branch Name</label>
                 <input name="name" type="text" required placeholder="e.g. Indiranagar Roastery" class="tl-input mt-1.5">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="tl-label">Opening Hours</label>
+                    <input name="opening_hours" type="text" placeholder="08:00 AM" class="tl-input mt-1.5">
+                </div>
+                <div>
+                    <label class="tl-label">Closing Hours</label>
+                    <input name="closing_hours" type="text" placeholder="10:30 PM" class="tl-input mt-1.5">
+                </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -33,7 +43,8 @@
                 <label class="tl-label">Phone</label>
                 <input name="phone" type="text" placeholder="+91 80 4112 9000" class="tl-input mt-1.5">
             </div>
-            <button type="submit" class="tl-btn-dark w-full py-2.5">
+            <x-ui.media-uploader name="image_file" label="Branch Storefront Photo" profile="branch" />
+            <button type="submit" class="tl-btn-primary w-full py-2.5">
                 Create Branch
             </button>
         </form>

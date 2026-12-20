@@ -43,7 +43,7 @@ class WalletController extends Controller
         $discoverPrograms = LoyaltyProgram::withoutGlobalScope('tenant')
             ->with('tenant')
             ->where('is_active', true)
-            ->whereHas('tenant', fn ($q) => $q->where('status', 'active'))
+            ->whereHas('tenant', fn ($q) => $q->whereNull('archived_at')->where('is_approved', true)->whereIn('status', ['active', 'trial']))
             ->when(count($enrolledProgramIds) > 0, fn ($q) => $q->whereNotIn('id', $enrolledProgramIds))
             ->limit(6)
             ->get();

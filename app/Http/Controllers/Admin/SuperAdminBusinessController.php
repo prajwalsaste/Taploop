@@ -50,7 +50,12 @@ class SuperAdminBusinessController extends Controller
         $plan = (string) $request->query('plan', '');
 
         $query = Tenant::query()
-            ->with(['owner', 'activeSubscription.plan'])
+            ->with([
+                'owner',
+                'activeSubscription.plan',
+                'qrCodes' => fn ($q) => $q->withoutGlobalScope('tenant')->where('is_active', true)->limit(1),
+            ])
+            ->withMax('auditLogs as last_activity_at', 'created_at')
             ->withCount([
                 'branches',
                 'qrCodes',
@@ -193,10 +198,12 @@ class SuperAdminBusinessController extends Controller
         PlanFeatureService::ensureDefaultPlans();
 
         $validated = $request->validate([
-            // Step 1: Business Information
+            'idempotency_key' => ['nullable', 'string', 'max:64'],
+
+            // Step 1: Business Details
             'name' => ['required', 'string', 'min:2', 'max:160'],
             'category' => ['required', Rule::in(array_keys(Tenant::categories()))],
-            'slug' => ['nullable', 'string', 'max:160', 'regex:/^[a-zA-Z0-9\-]+$/'],
+            'slug' => ['nullable', 'string', 'max:160'],
             'tagline' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
             'support_phone' => ['nullable', 'string', 'max:40'],
@@ -206,14 +213,13 @@ class SuperAdminBusinessController extends Controller
             'state' => ['nullable', 'string', 'max:100'],
             'pin_code' => ['nullable', 'string', 'max:12'],
 
-            // Step 2: Business Owner
+            // Step 2: Owner & Branch
             'owner_name' => ['required', 'string', 'min:2', 'max:160'],
-            'owner_phone' => ['required', 'string', 'min:8', 'max:40'],
+            'owner_phone' => ['nullable', 'string', 'max:40'],
             'owner_email' => ['required', 'email', 'max:191'],
 
-            // Step 3: Branches
-            'branches' => ['required', 'array', 'min:1', 'max:25'],
-            'branches.*.name' => ['required', 'string', 'min:2', 'max:160'],
+            'branches' => ['nullable', 'array', 'max:25'],
+            'branches.*.name' => ['required_with:branches', 'string', 'min:2', 'max:160'],
             'branches.*.code' => ['nullable', 'string', 'max:16'],
             'branches.*.address' => ['nullable', 'string', 'max:255'],
             'branches.*.city' => ['nullable', 'string', 'max:100'],
@@ -225,8 +231,8 @@ class SuperAdminBusinessController extends Controller
 
             // Step 4: Subscription Plan
             'subscription_plan_id' => ['required', 'exists:subscription_plans,id'],
-            'subscription_mode' => ['required', 'in:trial,paid,complimentary'],
-            'billing_cycle' => ['required', 'in:monthly,yearly'],
+            'subscription_mode' => ['nullable', 'in:trial,paid,complimentary'],
+            'billing_cycle' => ['nullable', 'in:monthly,yearly'],
             'trial_days' => ['nullable', 'integer', 'min:1', 'max:90'],
             'starts_at' => ['nullable', 'date'],
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
@@ -237,15 +243,16 @@ class SuperAdminBusinessController extends Controller
             'subscription_notes' => ['nullable', 'string', 'max:255'],
             'workspace_status' => ['nullable', 'in:active,trial,pending_approval'],
 
-            // Step 5: Business Branding
-            'theme_preset' => ['nullable', 'in:artisan_coffee,modern_bistro,boutique_hotel,contemporary_luxe'],
+            // Step 3: Business Branding
+            'theme_preset' => ['nullable', 'in:espresso_artisan,boutique_luxury,contemporary_cafe,hotel_signature,artisan_coffee,modern_bistro,boutique_hotel,contemporary_luxe'],
             'typography' => ['nullable', 'in:playfair,cormorant,dm_sans'],
-            'primary_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'accent_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'primary_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'accent_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'welcome_message' => ['nullable', 'string', 'max:255'],
-            'logo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-            'cover_image_url' => ['nullable', 'url', 'max:500'],
+            'logo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            'hotel_gallery_files' => ['nullable', 'array', 'max:10'],
+            'hotel_gallery_files.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'google_review_url' => ['nullable', 'url', 'max:500'],
             'instagram' => ['nullable', 'url', 'max:300'],
             'facebook' => ['nullable', 'url', 'max:300'],
@@ -273,8 +280,17 @@ class SuperAdminBusinessController extends Controller
             'assign_stock_tag_ids.*' => ['integer', 'exists:qr_codes,id'],
         ]);
 
+        $idempotencyKey = ! empty($validated['idempotency_key']) ? trim($validated['idempotency_key']) : null;
+        if ($idempotencyKey && ($existingIdempotent = Tenant::where('idempotency_key', $idempotencyKey)->first())) {
+            return redirect()
+                ->route('admin.businesses.show', ['tenant' => $existingIdempotent->id, 'tab' => 'overview'])
+                ->with('success', "Business '{$existingIdempotent->name}' was already created (duplicate submission prevented).");
+        }
+
         $plan = SubscriptionPlan::findOrFail($validated['subscription_plan_id']);
-        $branchesInput = array_values($validated['branches']);
+        $branchesInput = ! empty($validated['branches'])
+            ? array_values($validated['branches'])
+            : [['name' => $validated['name'] . ' Main Branch', 'city' => $validated['city'] ?? null, 'state' => $validated['state'] ?? null]];
         $domainErrors = [];
 
         if (count($branchesInput) > max(1, $plan->max_branches)) {
@@ -327,6 +343,11 @@ class SuperAdminBusinessController extends Controller
         }
 
         $actor = $request->user();
+        $subMode = $validated['subscription_mode'] ?? 'trial';
+        $billingCycle = $validated['billing_cycle'] ?? 'monthly';
+        $primaryColor = $validated['primary_color'] ?? '#123C32';
+        $accentColor = $validated['accent_color'] ?? '#C58A43';
+        $ownerPhone = $validated['owner_phone'] ?? ($validated['support_phone'] ?? null);
 
         $result = DB::transaction(function () use (
             $request,
@@ -334,15 +355,21 @@ class SuperAdminBusinessController extends Controller
             $plan,
             $branchesInput,
             $ownerEmail,
+            $ownerPhone,
             $normalizedSlug,
             $parsedNfcUids,
             $planService,
             $invitationService,
-            $actor
+            $actor,
+            $idempotencyKey,
+            $subMode,
+            $billingCycle,
+            $primaryColor,
+            $accentColor
         ): array {
             $workspaceStatus = $validated['workspace_status'] ?? 'active';
             $isApproved = $workspaceStatus !== 'pending_approval';
-            $tenantStatus = $validated['subscription_mode'] === 'trial' && $workspaceStatus === 'active'
+            $tenantStatus = $subMode === 'trial' && $workspaceStatus === 'active'
                 ? 'trial'
                 : ($workspaceStatus === 'pending_approval' ? 'active' : $workspaceStatus);
 
@@ -357,11 +384,10 @@ class SuperAdminBusinessController extends Controller
                 'category' => $validated['category'],
                 'tagline' => $tagline,
                 'description' => $validated['description'] ?? null,
-                'primary_color' => $validated['primary_color'],
-                'accent_color' => $validated['accent_color'],
-                'cover_image_url' => $validated['cover_image_url'] ?? null,
+                'primary_color' => $primaryColor,
+                'accent_color' => $accentColor,
                 'support_email' => ($validated['support_email'] ?? null) ?: $ownerEmail,
-                'support_phone' => ($validated['support_phone'] ?? null) ?: $validated['owner_phone'],
+                'support_phone' => ($validated['support_phone'] ?? null) ?: $ownerPhone,
                 'address' => $validated['address'] ?? null,
                 'city' => $validated['city'] ?? ($branchesInput[0]['city'] ?? null),
                 'state' => $validated['state'] ?? ($branchesInput[0]['state'] ?? null),
@@ -384,14 +410,22 @@ class SuperAdminBusinessController extends Controller
                 'is_approved' => $isApproved,
                 'is_published' => $isApproved,
                 'published_at' => $isApproved ? now() : null,
+                'idempotency_key' => $idempotencyKey,
             ]);
 
             $mediaUpdates = [];
             if ($request->hasFile('logo_file')) {
-                $mediaUpdates['logo_url'] = $this->storeTenantMedia($request->file('logo_file'), "tenants/{$tenant->id}/branding");
+                $mediaUpdates['logo_url'] = $this->storeTenantMedia($request->file('logo_file'), "tenants/{$tenant->id}/branding", 'logo');
             }
             if ($request->hasFile('cover_file')) {
-                $mediaUpdates['cover_image_url'] = $this->storeTenantMedia($request->file('cover_file'), "tenants/{$tenant->id}/branding");
+                $mediaUpdates['cover_image_url'] = $this->storeTenantMedia($request->file('cover_file'), "tenants/{$tenant->id}/branding", 'cover');
+            }
+            if ($request->hasFile('hotel_gallery_files')) {
+                $mediaUpdates['hotel_gallery'] = collect($request->file('hotel_gallery_files', []))
+                    ->map(fn ($file) => $this->storeTenantMedia($file, "tenants/{$tenant->id}/gallery", 'gallery'))
+                    ->take(10)
+                    ->values()
+                    ->all();
             }
 
             $experienceConfig = $this->buildExperiencePayload($request, $tenant);
@@ -403,15 +437,15 @@ class SuperAdminBusinessController extends Controller
             ]));
 
             // Provision subscription
-            $subStatus = $validated['subscription_mode'] === 'trial' ? 'trial' : 'active';
-            $isComplimentary = $validated['subscription_mode'] === 'complimentary';
+            $subStatus = $subMode === 'trial' ? 'trial' : 'active';
+            $isComplimentary = $subMode === 'complimentary';
             $startsAt = ! empty($validated['starts_at']) ? Carbon::parse($validated['starts_at'])->startOfDay() : now();
             $endsAt = ! empty($validated['ends_at']) ? Carbon::parse($validated['ends_at'])->endOfDay() : null;
 
             $subscription = $planService->provisionPlan(
                 tenant: $tenant,
                 plan: $plan,
-                billingCycle: $validated['billing_cycle'],
+                billingCycle: $billingCycle,
                 status: $subStatus,
                 notes: $validated['subscription_notes'] ?? null,
                 gateway: ($validated['payment_gateway'] ?? null) ?: ($isComplimentary ? 'complimentary' : 'manual_local'),
@@ -454,7 +488,7 @@ class SuperAdminBusinessController extends Controller
                 'branch_id' => $primaryBranch->id,
                 'name' => $validated['owner_name'],
                 'email' => $ownerEmail,
-                'phone' => $validated['owner_phone'],
+                'phone' => $ownerPhone,
                 'role' => UserRole::BusinessOwner,
                 'password' => Hash::make(Str::random(40)),
                 'is_active' => false,
@@ -563,14 +597,14 @@ class SuperAdminBusinessController extends Controller
 
             AuditLog::record(
                 action: 'tenant.created_by_admin',
-                description: "Onboarded business '{$tenant->name}' ({$tenant->category}) on '{$plan->name}' ({$validated['subscription_mode']}) with " . count($createdBranches) . " branch(es) and {$generatedTags} QR/NFC tag(s).",
+                description: "Onboarded business '{$tenant->name}' ({$tenant->category}) on '{$plan->name}' ({$subMode}) with " . count($createdBranches) . " branch(es) and {$generatedTags} QR/NFC tag(s).",
                 tenantId: $tenant->id,
                 userId: $actor->id,
                 entityType: Tenant::class,
                 entityId: $tenant->id,
                 metadata: [
                     'plan_slug' => $plan->slug,
-                    'subscription_mode' => $validated['subscription_mode'],
+                    'subscription_mode' => $subMode,
                     'branches_count' => count($createdBranches),
                     'tags_count' => $generatedTags,
                     'owner_email' => $ownerEmail,
@@ -760,14 +794,15 @@ class SuperAdminBusinessController extends Controller
             'city' => ['nullable', 'string', 'max:100'],
             'state' => ['nullable', 'string', 'max:100'],
             'pin_code' => ['nullable', 'string', 'max:12'],
-            'theme_preset' => ['nullable', 'in:artisan_coffee,modern_bistro,boutique_hotel,contemporary_luxe'],
+            'theme_preset' => ['nullable', 'in:espresso_artisan,boutique_luxury,contemporary_cafe,hotel_signature,artisan_coffee,modern_bistro,boutique_hotel,contemporary_luxe'],
             'typography' => ['nullable', 'in:playfair,cormorant,dm_sans'],
             'primary_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'accent_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'welcome_message' => ['nullable', 'string', 'max:255'],
-            'logo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-            'cover_image_url' => ['nullable', 'url', 'max:500'],
+            'logo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            'hotel_gallery_files' => ['nullable', 'array', 'max:10'],
+            'hotel_gallery_files.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'google_review_url' => ['nullable', 'url', 'max:500'],
             'instagram' => ['nullable', 'url', 'max:300'],
             'facebook' => ['nullable', 'url', 'max:300'],
@@ -783,14 +818,35 @@ class SuperAdminBusinessController extends Controller
             'hotel_reception_phone' => ['nullable', 'string', 'max:40'],
         ]);
 
-        $logoUrl = $tenant->logo_url;
-        if ($request->hasFile('logo_file')) {
-            $logoUrl = $this->storeTenantMedia($request->file('logo_file'), "tenants/{$tenant->id}/branding");
-        }
+        $logoUrl = $this->replaceTenantMedia(
+            $request->file('logo_file'),
+            $tenant->logo_url,
+            "tenants/{$tenant->id}/branding",
+            'logo',
+            $request->boolean('remove_logo_file'),
+            $tenant->id,
+        );
 
-        $coverUrl = $validated['cover_image_url'] ?? $tenant->cover_image_url;
-        if ($request->hasFile('cover_file')) {
-            $coverUrl = $this->storeTenantMedia($request->file('cover_file'), "tenants/{$tenant->id}/branding");
+        $coverUrl = $this->replaceTenantMedia(
+            $request->file('cover_file'),
+            $tenant->cover_image_url,
+            "tenants/{$tenant->id}/branding",
+            'cover',
+            $request->boolean('remove_cover_file'),
+            $tenant->id,
+        );
+
+        $gallery = collect($tenant->hotel_gallery ?? []);
+        if ($request->has('retain_gallery') || $request->hasFile('hotel_gallery_files')) {
+            $retained = collect((array) $request->input('retain_gallery', []))->filter()->values();
+            $removed = $gallery->diff($retained);
+            $newPhotos = collect($request->file('hotel_gallery_files', []))
+                ->map(fn ($file) => $this->storeTenantMedia($file, "tenants/{$tenant->id}/gallery", 'gallery'));
+            $gallery = $retained->merge($newPhotos)->take(12)->values();
+
+            foreach ($removed as $oldUrl) {
+                app(\App\Services\MediaImageService::class)->deleteIfOwnedLocal((string) $oldUrl, $tenant->id);
+            }
         }
 
         $normalizedSlug = Str::slug($validated['slug']) ?: $tenant->slug;
@@ -805,6 +861,7 @@ class SuperAdminBusinessController extends Controller
             'description' => $validated['description'] ?? null,
             'logo_url' => $logoUrl,
             'cover_image_url' => $coverUrl,
+            'hotel_gallery' => $gallery->all(),
             'primary_color' => $validated['primary_color'],
             'accent_color' => $validated['accent_color'],
             'support_email' => $validated['support_email'] ?? $tenant->support_email,
@@ -1013,7 +1070,7 @@ class SuperAdminBusinessController extends Controller
             billingCycle: $validated['billing_cycle'],
             status: $subStatus,
             notes: $validated['notes'] ?? null,
-            gateway: $validated['payment_gateway'] ?: ($isComplimentary ? 'complimentary' : 'manual_local'),
+            gateway: ($validated['payment_gateway'] ?? null) ?: ($isComplimentary ? 'complimentary' : 'manual_local'),
             gatewayReference: $validated['gateway_reference'] ?? null,
             trialDays: $validated['trial_days'] ?? null,
             startsAt: $startsAt,

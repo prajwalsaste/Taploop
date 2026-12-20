@@ -42,14 +42,36 @@ class HotelOperationsController extends Controller
 
         $validated = $request->validate([
             'breakfast_timings' => ['required', 'string', 'max:200'],
+            'checkin_time' => ['nullable', 'string', 'max:200'],
             'checkout_time' => ['required', 'string', 'max:200'],
             'reception_phone' => ['nullable', 'string', 'max:40'],
+            'emergency_contact' => ['nullable', 'string', 'max:120'],
+            'facilities_text' => ['nullable', 'string', 'max:1000'],
+            'local_recommendations_text' => ['nullable', 'string', 'max:1200'],
         ]);
 
         $config = $tenant->industryConfig();
         $config['breakfast_timings'] = $validated['breakfast_timings'];
+        $config['checkin_time'] = $validated['checkin_time'] ?: ($config['checkin_time'] ?? '2:00 PM');
         $config['checkout_time'] = $validated['checkout_time'];
-        $config['reception_phone'] = $validated['reception_phone'] ?? $config['reception_phone'];
+        $config['reception_phone'] = $validated['reception_phone'] ?? ($config['reception_phone'] ?? '');
+        $config['emergency_contact'] = $validated['emergency_contact'] ?: ($config['emergency_contact'] ?? 'Dial 9 / Front Desk 24×7');
+        if ($request->has('facilities_text')) {
+            $config['facilities'] = array_values(array_filter(array_map('trim', preg_split('/[\r\n]+/', (string) $validated['facilities_text']) ?: [])));
+        }
+        if ($request->has('local_recommendations_text')) {
+            $lines = array_filter(array_map('trim', preg_split('/[\r\n]+/', (string) $validated['local_recommendations_text']) ?: []));
+            $recs = [];
+            foreach ($lines as $line) {
+                if (str_contains($line, ':')) {
+                    [$title, $note] = array_map('trim', explode(':', $line, 2));
+                    $recs[] = ['name' => $title, 'note' => $note];
+                } else {
+                    $recs[] = ['name' => $line, 'note' => ''];
+                }
+            }
+            $config['local_recommendations'] = $recs;
+        }
         $config['housekeeping_enabled'] = $request->boolean('housekeeping_enabled');
         $config['room_service_enabled'] = $request->boolean('room_service_enabled');
         $config['maintenance_enabled'] = $request->boolean('maintenance_enabled');
@@ -118,7 +140,7 @@ class HotelOperationsController extends Controller
         }
 
         $validated = $request->validate([
-            'status' => ['required', 'in:pending,in_progress,completed,cancelled'],
+            'status' => ['required', 'in:pending,accepted,in_progress,completed,cancelled'],
         ]);
 
         $hotelRequest->update([

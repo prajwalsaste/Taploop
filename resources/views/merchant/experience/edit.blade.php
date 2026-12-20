@@ -38,8 +38,8 @@
 <div
     x-data="{
         previewTab: 'home',
-        themePreset: @js(old('theme_preset', $config['theme_preset'] ?? 'artisan_coffee')),
-        typography: @js(old('typography', $config['typography'] ?? 'playfair')),
+        themePreset: @js(\App\Models\Tenant::resolveThemeKey(old('theme_preset', $config['theme_preset'] ?? 'boutique_luxury'))),
+        typography: @js(old('typography', $config['typography'] ?? 'cormorant')),
         presets: @js(\App\Models\Tenant::themePresets()),
         name: @js(old('name', $tenant->name)),
         welcomeMessage: @js(old('welcome_message', $config['welcome_message'] ?? $tenant->tagline)),
@@ -175,17 +175,16 @@
                     <textarea name="description" rows="2" class="tl-input mt-1">{{ old('description', $tenant->description) }}</textarea>
                 </div>
                 <div>
-                    <label class="tl-label">Logo Upload</label>
-                    <input name="logo_file" type="file" accept="image/*" class="mt-1 block w-full text-xs text-stone-600 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:font-semibold">
+                    <x-ui.media-uploader name="logo_file" label="Business Logo" profile="logo" :initialUrl="$tenant->logo_url" />
                 </div>
                 <div>
-                    <label class="tl-label">Cover Image Upload</label>
-                    <input name="cover_file" type="file" accept="image/*" class="mt-1 block w-full text-xs text-stone-600 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:font-semibold">
+                    <x-ui.media-uploader name="cover_file" label="Cover Photo" profile="cover" :initialUrl="$tenant->cover_image_url" />
                 </div>
-                <div class="sm:col-span-2">
-                    <label class="tl-label">Cover Image URL</label>
-                    <input name="cover_image_url" type="url" value="{{ old('cover_image_url', $tenant->cover_image_url) }}" class="tl-input mt-1 text-xs">
-                </div>
+                @if ($tenant->isHotel())
+                    <div class="sm:col-span-2">
+                        <x-ui.media-uploader name="hotel_gallery_files" label="Property &amp; Room Gallery" profile="gallery" :multiple="true" :initialGallery="$tenant->hotel_gallery ?? []" />
+                    </div>
+                @endif
                 <div>
                     <label class="tl-label">Primary Color</label>
                     <div class="mt-1 flex items-center gap-2">

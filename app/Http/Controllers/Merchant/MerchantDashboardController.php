@@ -38,10 +38,15 @@ class MerchantDashboardController extends Controller
         $primaryQr = QrCode::where('is_active', true)->first();
 
         $setupChecklist = $user->isBusinessOwner() ? [
-            'branding' => (bool) $tenant->onboarding_completed_at,
-            'menu' => ($summary['stats']['menu_items_count'] ?? 0) > 0,
+            'profile' => (bool) ($tenant->name && ($tenant->support_phone || $tenant->support_email)),
+            'logo' => ! empty($tenant->logo_url),
+            'cover' => ! empty($tenant->cover_image_url),
             'program' => $programs->isNotEmpty(),
+            'menu' => ($summary['stats']['menu_items_count'] ?? 0) > 0,
+            'wifi' => ! empty($tenant->wifi_ssid),
+            'socials' => ! empty($tenant->social_links) || ! empty($tenant->google_review_url),
             'qr' => $primaryQr !== null,
+            'published' => (bool) $tenant->is_published,
         ] : null;
         $setupComplete = $setupChecklist ? ! in_array(false, $setupChecklist, true) : true;
 

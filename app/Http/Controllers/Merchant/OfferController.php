@@ -18,11 +18,18 @@ class OfferController extends Controller
             'description' => ['nullable', 'string', 'max:300'],
             'badge_text' => ['nullable', 'string', 'max:40'],
             'valid_until' => ['nullable', 'date'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
         ]);
+
+        $imageUrl = $request->hasFile('image_file')
+            ? $this->storeTenantMedia($request->file('image_file'), "tenants/{$request->user()->tenant_id}/offers", 'offer')
+            : null;
+        unset($validated['image_file']);
 
         BusinessOffer::create([
             'tenant_id' => $request->user()->tenant_id,
             ...$validated,
+            'image_url' => $imageUrl,
             'is_active' => true,
         ]);
         app(TenantCacheService::class)->invalidateTenant($request->user()->tenant_id);
@@ -42,6 +49,7 @@ class OfferController extends Controller
     public function destroy(Request $request, BusinessOffer $offer): RedirectResponse
     {
         abort_unless($offer->tenant_id === $request->user()->tenant_id, 403);
+        app(\App\Services\MediaImageService::class)->deleteIfOwnedLocal($offer->image_url, $offer->tenant_id);
         $offer->delete();
         app(TenantCacheService::class)->invalidateTenant($request->user()->tenant_id);
 

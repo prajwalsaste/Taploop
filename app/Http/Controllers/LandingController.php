@@ -14,6 +14,7 @@ class LandingController extends Controller
     public function index(): View
     {
         $showcaseTenants = Tenant::query()
+            ->whereNull('archived_at')
             ->where('status', 'active')
             ->where('is_approved', true)
             ->where('is_published', true)

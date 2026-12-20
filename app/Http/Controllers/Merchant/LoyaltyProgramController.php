@@ -37,12 +37,16 @@ class LoyaltyProgramController extends Controller
             'points_per_100_inr' => ['nullable', 'integer', 'min:1', 'max:500'],
             'reward_points_cost' => ['nullable', 'integer', 'min:10', 'max:100000'],
             'card_theme' => ['required', 'in:obsidian,emerald,amber,rose,ocean'],
+            'artwork_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'stamp_icon' => ['required', 'in:coffee,sparkles,star,heart,flame,gift'],
             'max_stamps_per_day' => ['required', 'integer', 'min:1', 'max:20'],
             'valid_until' => ['nullable', 'date', 'after:today'],
         ]);
 
         $minSpendCents = isset($validated['min_spend_inr']) ? (int) round(((float) $validated['min_spend_inr']) * 100) : 0;
+        $artworkUrl = $request->hasFile('artwork_file')
+            ? $this->storeTenantMedia($request->file('artwork_file'), "tenants/{$user->tenant_id}/loyalty", 'artwork')
+            : null;
 
         $program = LoyaltyProgram::create([
             'tenant_id' => $user->tenant_id,
@@ -56,6 +60,7 @@ class LoyaltyProgramController extends Controller
             'points_per_100_inr' => $validated['points_per_100_inr'] ?? 10,
             'reward_points_cost' => $validated['reward_points_cost'] ?? ($validated['stamps_required'] * 25),
             'card_theme' => $validated['card_theme'],
+            'artwork_url' => $artworkUrl,
             'stamp_icon' => $validated['stamp_icon'],
             'max_stamps_per_day' => $validated['max_stamps_per_day'],
             'valid_until' => $validated['valid_until'] ?? null,
@@ -92,12 +97,22 @@ class LoyaltyProgramController extends Controller
             'stamps_required' => ['required', 'integer', 'min:3', 'max:20'],
             'min_spend_inr' => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'card_theme' => ['required', 'in:obsidian,emerald,amber,rose,ocean'],
+            'artwork_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'stamp_icon' => ['required', 'in:coffee,sparkles,star,heart,flame,gift'],
             'max_stamps_per_day' => ['required', 'integer', 'min:1', 'max:20'],
         ]);
 
         $minSpendCents = isset($validated['min_spend_inr']) ? (int) round(((float) $validated['min_spend_inr']) * 100) : $program->min_spend_cents;
         $rulesChanged = (int) $validated['stamps_required'] !== $program->stamps_required || $validated['reward_title'] !== $program->reward_title;
+
+        $artworkUrl = $this->replaceTenantMedia(
+            $request->file('artwork_file'),
+            $program->artwork_url,
+            "tenants/{$program->tenant_id}/loyalty",
+            'artwork',
+            $request->boolean('remove_artwork_file'),
+            $program->tenant_id,
+        );
 
         $program->update([
             'name' => $validated['name'],
@@ -107,6 +122,7 @@ class LoyaltyProgramController extends Controller
             'stamps_required' => $validated['stamps_required'],
             'min_spend_cents' => $minSpendCents,
             'card_theme' => $validated['card_theme'],
+            'artwork_url' => $artworkUrl,
             'stamp_icon' => $validated['stamp_icon'],
             'max_stamps_per_day' => $validated['max_stamps_per_day'],
             'version' => $rulesChanged ? ($program->version + 1) : $program->version,

@@ -42,10 +42,13 @@
                         placeholder="••••••••">
                 </div>
 
-                <label class="flex items-center gap-2 text-xs font-medium text-stone-600">
-                    <input type="checkbox" name="remember" class="rounded border-stone-300 text-emerald-700 focus:ring-emerald-600">
-                    Keep me signed in for 30 days
-                </label>
+                <div class="flex items-center justify-between text-xs">
+                    <label class="flex items-center gap-2 font-medium text-[#66736D]">
+                        <input type="checkbox" name="remember" class="rounded border-[#E4E9E5] text-[#176B54] focus:ring-[#176B54]">
+                        Keep me signed in for 30 days
+                    </label>
+                    <a href="{{ route('password.request') }}" class="font-semibold text-[#176B54] hover:underline">Forgot password?</a>
+                </div>
 
                 <button type="submit" class="tl-btn-dark w-full py-2.5">
                     <span>Sign In</span>

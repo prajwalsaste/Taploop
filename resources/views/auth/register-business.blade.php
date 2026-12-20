@@ -3,21 +3,21 @@
 @section('title', 'Create Business Workspace — TapLoop')
 
 @section('body')
-<div class="min-h-screen bg-[#F7F7F5] py-10 px-4 sm:px-6 lg:px-8">
+<div class="min-h-screen bg-[#F7F8F6] py-10 px-4 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-2xl">
-        <a href="{{ route('landing') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-stone-600 hover:text-stone-950">
+        <a href="{{ route('landing') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-[#66736D] hover:text-[#17221D]">
             <i data-lucide="arrow-left" class="h-4 w-4"></i>
             Back to TapLoop
         </a>
 
         <div class="tl-card mt-5 p-6 sm:p-8">
             <div class="flex items-center gap-3">
-                <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-700 text-white">
+                <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-[#123C32] text-white">
                     <i data-lucide="store" class="h-5 w-5"></i>
                 </span>
                 <div>
-                    <h1 class="text-xl font-extrabold text-stone-950 sm:text-2xl">Launch Your Business Loyalty Program</h1>
-                    <p class="text-xs text-stone-500">Creates your isolated tenant workspace, first branch, loyalty card &amp; counter QR.</p>
+                    <h1 class="text-xl font-extrabold text-[#17221D] sm:text-2xl">Launch Your Business Loyalty Program</h1>
+                    <p class="text-xs text-[#66736D]">Creates your isolated tenant workspace, first branch, loyalty card &amp; counter QR.</p>
                 </div>
             </div>
 

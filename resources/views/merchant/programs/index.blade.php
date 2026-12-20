@@ -35,7 +35,7 @@
             </div>
         </div>
 
-        <form method="POST" action="{{ route('merchant.programs.store') }}" class="mt-5 space-y-3.5">
+        <form method="POST" action="{{ route('merchant.programs.store') }}" enctype="multipart/form-data" class="mt-5 space-y-3.5">
             @csrf
             <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -92,7 +92,8 @@
                     </select>
                 </div>
             </div>
-            <button type="submit" class="tl-btn-dark w-full py-2.5">
+            <x-ui.media-uploader name="artwork_file" label="Card Artwork Image (Optional)" profile="artwork" />
+            <button type="submit" class="tl-btn-primary w-full py-2.5">
                 Launch Loyalty Program
             </button>
         </form>
@@ -144,12 +145,17 @@
         @php $offers = auth()->user()->tenant->offers()->get(); @endphp
         <div class="tl-card p-6">
             <h2 class="text-base font-bold text-stone-950">Available Storefront Offers</h2>
-            <form method="POST" action="{{ route('merchant.offers.store') }}" class="mt-4 grid gap-3 sm:grid-cols-3">
+            <form method="POST" action="{{ route('merchant.offers.store') }}" enctype="multipart/form-data" class="mt-4 grid gap-3 sm:grid-cols-3">
                 @csrf
-                <input name="title" type="text" required placeholder="Offer title (e.g. 15% Off Morning Brew)" class="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs sm:col-span-2">
-                <input name="badge_text" type="text" placeholder="Badge (e.g. WEEKDAY)" class="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs">
-                <input name="description" type="text" placeholder="Short description" class="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs sm:col-span-2">
-                <button type="submit" class="rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white hover:bg-emerald-700">Add Offer</button>
+                <input name="title" type="text" required placeholder="Offer title (e.g. 15% Off Morning Brew)" class="tl-input text-xs sm:col-span-2">
+                <input name="badge_text" type="text" placeholder="Badge (e.g. WEEKDAY)" class="tl-input text-xs">
+                <input name="description" type="text" placeholder="Short description" class="tl-input text-xs sm:col-span-3">
+                <div class="sm:col-span-2">
+                    <x-ui.media-uploader name="image_file" label="Offer Banner Image (Optional)" profile="offer" />
+                </div>
+                <div class="flex items-end">
+                    <button type="submit" class="tl-btn-primary w-full text-xs">Add Offer</button>
+                </div>
             </form>
 
             <div class="mt-4 space-y-2.5">

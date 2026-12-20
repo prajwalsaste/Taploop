@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\SuperAdminBusinessController;
 use App\Http\Controllers\Admin\SuperAdminDashboardController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Customer\CustomerAuthController;
 use App\Http\Controllers\Customer\WalletController;
 use App\Http\Controllers\DevDesignPreviewController;
@@ -74,6 +75,10 @@ Route::post('/webhooks/razorpay', [RazorpayWebhookController::class, 'handle'])-
 // Authentication & Registration
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.submit');
+Route::get('/forgot-password', [PasswordResetController::class, 'showForgot'])->name('password.request');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:public-forms')->name('password.email');
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:public-forms')->name('password.update');
 Route::get('/register/business', [AuthController::class, 'showBusinessRegister'])->name('register.business');
 Route::post('/register/business', [AuthController::class, 'registerBusiness'])->middleware('throttle:public-forms')->name('register.business.submit');
 Route::get('/register/customer', [AuthController::class, 'showCustomerRegister'])->name('register.customer');

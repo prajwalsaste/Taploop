@@ -147,62 +147,65 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="flex flex-col justify-between rounded-xl border border-stone-200 bg-[#0F1714] p-4 text-white sm:col-span-5">
+                        <div class="flex flex-col justify-between rounded-xl border border-[#123C32]/20 bg-[#123C32] p-4 text-white sm:col-span-5">
                             <div>
-                                <p class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">Why Guests Use It</p>
-                                <p class="mt-1.5 text-sm font-bold">No app store friction</p>
-                                <p class="mt-1 text-xs leading-relaxed text-stone-400">Menu browsing, Wi-Fi info, and private feedback load in under a second.</p>
+                                <p class="text-[10px] font-semibold uppercase tracking-wider text-[#E6C596]">Why Guests Use It</p>
+                                <p class="mt-1.5 text-sm font-bold">Zero app store friction</p>
+                                <p class="mt-1 text-xs leading-relaxed text-emerald-50/80">Menu browsing, Wi-Fi access, loyalty wallet, and private feedback load instantly in mobile Chrome or Safari.</p>
                             </div>
-                            <a href="{{ route('public.business', 'verve-roasters') }}" class="mt-4 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
-                                <span>Open Live Demo</span>
-                                <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
-                            </a>
+                            @php $demoBiz = $showcaseTenants->first(); @endphp
+                            @if ($demoBiz)
+                                <a href="{{ route('public.business', $demoBiz->slug) }}" class="mt-4 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#C58A43] px-3 py-2 text-xs font-semibold text-white hover:bg-[#B27934]">
+                                    <span>Open Live Demo</span>
+                                    <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+                                </a>
+                            @endif
                         </div>
                     </div>
 
                     {{-- Mode 2: Digital Loyalty Card --}}
-                    <div x-show="demoMode === 'loyalty'" x-cloak class="rounded-xl border border-stone-200 bg-[#0F1714] p-5 text-white">
+                    <div x-show="demoMode === 'loyalty'" x-cloak class="rounded-xl border border-[#123C32]/20 bg-[#123C32] p-5 text-white">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="text-[11px] uppercase tracking-wider text-emerald-400">Verve Roast Club</p>
-                                <p class="text-base font-bold">Chloe Bennett · <span class="font-mono text-xs text-stone-400">TL-VRVE-4092</span></p>
+                                <p class="text-[11px] uppercase tracking-wider text-[#E6C596]">Digital Loyalty Card</p>
+                                <p class="text-base font-bold">Ananya Kulkarni · <span class="font-mono text-xs text-emerald-100/70">TL-DEMO-4092</span></p>
                             </div>
                             <span class="rounded-md bg-white/10 px-2.5 py-1 font-mono text-xs font-bold">6 / 8 Stamps</span>
                         </div>
                         <div class="mt-4 grid grid-cols-4 gap-2.5">
                             @for ($i = 1; $i <= 8; $i++)
-                                <div class="flex h-11 items-center justify-center rounded-lg border {{ $i <= 6 ? 'border-emerald-500/60 bg-emerald-600/25 text-emerald-300' : 'border-white/10 bg-white/5 text-stone-500' }}">
+                                <div class="flex h-11 items-center justify-center rounded-lg border {{ $i <= 6 ? 'border-[#C58A43]/70 bg-[#C58A43]/25 text-[#F6DFBE]' : 'border-white/15 bg-white/5 text-emerald-100/40' }}">
                                     <i data-lucide="{{ $i <= 6 ? 'coffee' : 'stamp' }}" class="h-4 w-4"></i>
                                 </div>
                             @endfor
                         </div>
-                        <div class="mt-4 flex items-center justify-between rounded-lg border border-amber-400/30 bg-amber-400/10 px-3.5 py-2.5 text-xs">
-                            <span class="font-semibold text-amber-200">Reward: Free Signature Espresso or Cold Brew</span>
-                            <span class="font-mono font-bold text-amber-300">1 READY</span>
+                        <div class="mt-4 flex items-center justify-between rounded-lg border border-[#C58A43]/40 bg-[#C58A43]/15 px-3.5 py-2.5 text-xs">
+                            <span class="font-semibold text-[#F6DFBE]">Reward: Complimentary House Espresso</span>
+                            <span class="font-mono font-bold text-[#E6C596]">1 READY</span>
                         </div>
                     </div>
 
                     {{-- Mode 3: Owner Dashboard Preview --}}
-                    <div x-show="demoMode === 'owner'" x-cloak class="rounded-xl border border-stone-200 bg-white p-5">
-                        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                    <div x-show="demoMode === 'owner'" x-cloak class="rounded-xl border border-[#E4E9E5] bg-white p-5">
+                        <div class="flex items-center justify-between border-b border-[#E4E9E5] pb-3">
                             <div>
-                                <p class="text-xs font-bold text-stone-950">Merchant Analytics</p>
-                                <p class="text-[11px] text-stone-500">Distinguishes public scans from verified counter visits</p>
+                                <p class="text-xs font-bold text-[#17221D]">Merchant Analytics</p>
+                                <p class="text-[11px] text-[#66736D]">Distinguishes anonymous tag opens from staff-verified counter visits</p>
                             </div>
-                            <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">Live MySQL</span>
+                            <span class="rounded-md bg-[#F4F8F6] px-2 py-0.5 text-[11px] font-bold text-[#123C32]">Live MySQL</span>
                         </div>
                         <div class="mt-4 grid grid-cols-3 gap-3 text-xs">
-                            <div class="rounded-lg border border-stone-200 bg-stone-50 p-3">
-                                <p class="text-stone-500">Tag Scans</p>
-                                <p class="mt-1 font-mono text-lg font-bold text-stone-950">Measured</p>
+                            <div class="rounded-lg border border-[#E4E9E5] bg-[#F7F8F6] p-3">
+                                <p class="text-[#66736D]">Tag Scans</p>
+                                <p class="mt-1 font-mono text-base font-bold text-[#17221D]">Measured</p>
                             </div>
-                            <div class="rounded-lg border border-stone-200 bg-stone-50 p-3">
-                                <p class="text-stone-500">Verified Visits</p>
-                                <p class="mt-1 font-mono text-lg font-bold text-emerald-700">Staff-Checked</p>
+                            <div class="rounded-lg border border-[#E4E9E5] bg-[#F7F8F6] p-3">
+                                <p class="text-[#66736D]">Verified Visits</p>
+                                <p class="mt-1 font-mono text-base font-bold text-[#123C32]">Staff-Checked</p>
                             </div>
-                            <div class="rounded-lg border border-stone-200 bg-stone-50 p-3">
-                                <p class="text-stone-500">Redemptions</p>
-                                <p class="mt-1 font-mono text-lg font-bold text-stone-950">Row-Locked</p>
+                            <div class="rounded-lg border border-[#E4E9E5] bg-[#F7F8F6] p-3">
+                                <p class="text-[#66736D]">Redemptions</p>
+                                <p class="mt-1 font-mono text-base font-bold text-[#17221D]">Row-Locked</p>
                             </div>
                         </div>
                     </div>
@@ -212,76 +215,76 @@
     </section>
 
     {{-- Operational Value Pillars --}}
-    <section id="walkthrough" class="py-16 sm:py-20">
+    <section id="walkthrough" class="bg-[#F7F8F6] py-16 sm:py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="max-w-2xl">
-                <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Why Hospitality Teams Adopt TapLoop</p>
-                <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl">Operational clarity from the first table tap to repeat reward redemption.</h2>
+                <p class="text-xs font-semibold uppercase tracking-widest text-[#176B54]">Built for Real Service Operations</p>
+                <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-[#17221D] sm:text-3xl">Operational clarity from the first table tap to repeat reward redemption.</h2>
             </div>
 
             <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
                 <div class="tl-card p-5">
-                    <span class="text-xs font-mono font-bold text-emerald-700">01 · REPEAT VISITS</span>
-                    <h3 class="mt-2 text-base font-bold text-stone-950">Replace lost paper cards</h3>
-                    <p class="mt-1.5 text-sm leading-relaxed text-stone-600">Customers keep their stamp card in their browser wallet, recover it by mobile OTP, and never lose progress.</p>
+                    <span class="font-mono text-xs font-bold text-[#123C32]">01 · REPEAT VISITS</span>
+                    <h3 class="mt-2 text-base font-bold text-[#17221D]">Replace lost paper cards</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-[#66736D]">Customers keep their stamp card in their mobile browser, recover it via +91 OTP, and never lose earned stamps.</p>
                 </div>
                 <div class="tl-card p-5">
-                    <span class="text-xs font-mono font-bold text-emerald-700">02 · ZERO REPRINTING</span>
-                    <h3 class="mt-2 text-base font-bold text-stone-950">Live INR digital menus</h3>
-                    <p class="mt-1.5 text-sm leading-relaxed text-stone-600">Update prices, seasonal specials, Veg/Non-Veg labels, and out-of-stock items in seconds without reprinting.</p>
+                    <span class="font-mono text-xs font-bold text-[#123C32]">02 · ZERO REPRINTING</span>
+                    <h3 class="mt-2 text-base font-bold text-[#17221D]">Live INR digital menus</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-[#66736D]">Update item prices, portion variations, photos, Veg/Non-Veg labels, and stock availability instantaneously.</p>
                 </div>
                 <div class="tl-card p-5">
-                    <span class="text-xs font-mono font-bold text-emerald-700">03 · EARLY FEEDBACK</span>
-                    <h3 class="mt-2 text-base font-bold text-stone-950">Catch service issues privately</h3>
-                    <p class="mt-1.5 text-sm leading-relaxed text-stone-600">Guests share honest 1–5 star feedback directly with managers—kept separate from unincentivized Google reviews.</p>
+                    <span class="font-mono text-xs font-bold text-[#123C32]">03 · EARLY FEEDBACK</span>
+                    <h3 class="mt-2 text-base font-bold text-[#17221D]">Catch service issues privately</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-[#66736D]">Guests send 1–5 star ratings privately to managers—kept separate from unincentivized public Google reviews.</p>
                 </div>
                 <div class="tl-card p-5">
-                    <span class="text-xs font-mono font-bold text-emerald-700">04 · REAL TELEMETRY</span>
-                    <h3 class="mt-2 text-base font-bold text-stone-950">Verify activity across branches</h3>
-                    <p class="mt-1.5 text-sm leading-relaxed text-stone-600">Compare public QR/NFC scans against staff-verified stamps, redemption rates, and menu engagement.</p>
+                    <span class="font-mono text-xs font-bold text-[#123C32]">04 · REAL TELEMETRY</span>
+                    <h3 class="mt-2 text-base font-bold text-[#17221D]">Verify activity across branches</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-[#66736D]">Compare public QR/NFC opens against staff-verified counter stamps, voucher redemptions, and item views.</p>
                 </div>
             </div>
         </div>
     </section>
 
     {{-- NFC Smart Stand & Industry Solutions --}}
-    <section id="hardware" class="border-y border-stone-200 bg-white py-16 sm:py-20">
+    <section id="hardware" class="border-y border-[#E4E9E5] bg-white py-16 sm:py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="grid items-center gap-10 lg:grid-cols-12">
-                <div class="overflow-hidden rounded-xl border border-stone-200 lg:col-span-5">
+                <div class="overflow-hidden rounded-xl border border-[#E4E9E5] lg:col-span-5">
                     <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=80" alt="Hospitality table experience" class="h-72 w-full object-cover sm:h-80">
                 </div>
                 <div class="lg:col-span-7">
-                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">NFC Smart Stands &amp; Industry Workflows</p>
-                    <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl">Configured for cafes, restaurants, hotels, bakeries, and salons.</h2>
-                    <p class="mt-3 text-sm leading-relaxed text-stone-600">
-                        Every counter standee, table puck, or hotel room plaque links to a dedicated TapLoop URL. Public scans open the guest page safely; staff counter verification protects stamp issuance, and hotel room requests require an active Stay Access Code.
+                    <p class="text-xs font-semibold uppercase tracking-widest text-[#176B54]">NFC Smart Stands &amp; Industry Workflows</p>
+                    <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-[#17221D] sm:text-3xl">Configured for cafes, restaurants, hotels, resorts, bakeries, and salons.</h2>
+                    <p class="mt-3 text-sm leading-relaxed text-[#66736D]">
+                        Every counter standee, table puck, or hotel room plaque links to a dedicated TapLoop URL. Public scans open the guest hub safely; staff verification protects stamp issuance, and hotel concierge requests require an active Stay Access Code.
                     </p>
 
                     <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        <a href="{{ route('solutions.show', 'cafes') }}" class="rounded-lg border border-stone-200 bg-[#F7F7F5] p-3.5 hover:border-emerald-600">
-                            <p class="text-sm font-bold text-stone-950">Cafes</p>
-                            <p class="mt-0.5 text-xs text-stone-600">Coffee stamps, Wi-Fi &amp; rush scanner →</p>
+                        <a href="{{ route('solutions.show', 'cafes') }}" class="rounded-lg border border-[#E4E9E5] bg-[#F7F8F6] p-3.5 transition hover:border-[#123C32]">
+                            <p class="text-sm font-bold text-[#17221D]">Cafes</p>
+                            <p class="mt-0.5 text-xs text-[#66736D]">Coffee stamps, Wi-Fi &amp; rush scanner →</p>
                         </a>
-                        <a href="{{ route('solutions.show', 'restaurants') }}" class="rounded-lg border border-stone-200 bg-[#F7F7F5] p-3.5 hover:border-emerald-600">
-                            <p class="text-sm font-bold text-stone-950">Restaurants</p>
-                            <p class="mt-0.5 text-xs text-stone-600">Table QR menus &amp; spend points →</p>
+                        <a href="{{ route('solutions.show', 'restaurants') }}" class="rounded-lg border border-[#E4E9E5] bg-[#F7F8F6] p-3.5 transition hover:border-[#123C32]">
+                            <p class="text-sm font-bold text-[#17221D]">Restaurants</p>
+                            <p class="mt-0.5 text-xs text-[#66736D]">Table QR menus &amp; spend points →</p>
                         </a>
-                        <a href="{{ route('solutions.show', 'hotels') }}" class="rounded-lg border border-stone-200 bg-[#F7F7F5] p-3.5 hover:border-emerald-600">
-                            <p class="text-sm font-bold text-stone-950">Hotels</p>
-                            <p class="mt-0.5 text-xs text-stone-600">Room tags &amp; stay-verified requests →</p>
+                        <a href="{{ route('solutions.show', 'hotels') }}" class="rounded-lg border border-[#E4E9E5] bg-[#F7F8F6] p-3.5 transition hover:border-[#123C32]">
+                            <p class="text-sm font-bold text-[#17221D]">Hotels &amp; Resorts</p>
+                            <p class="mt-0.5 text-xs text-[#66736D]">Room tags &amp; stay-verified requests →</p>
                         </a>
-                        <a href="{{ route('solutions.show', 'bakeries') }}" class="rounded-lg border border-stone-200 bg-[#F7F7F5] p-3.5 hover:border-emerald-600">
-                            <p class="text-sm font-bold text-stone-950">Bakeries</p>
-                            <p class="mt-0.5 text-xs text-stone-600">Visual bake menus &amp; box rewards →</p>
+                        <a href="{{ route('solutions.show', 'bakeries') }}" class="rounded-lg border border-[#E4E9E5] bg-[#F7F8F6] p-3.5 transition hover:border-[#123C32]">
+                            <p class="text-sm font-bold text-[#17221D]">Bakeries</p>
+                            <p class="mt-0.5 text-xs text-[#66736D]">Visual bake menus &amp; box rewards →</p>
                         </a>
-                        <a href="{{ route('solutions.show', 'salons') }}" class="rounded-lg border border-stone-200 bg-[#F7F7F5] p-3.5 hover:border-emerald-600">
-                            <p class="text-sm font-bold text-stone-950">Salons</p>
-                            <p class="mt-0.5 text-xs text-stone-600">Visit milestones &amp; private care →</p>
+                        <a href="{{ route('solutions.show', 'salons') }}" class="rounded-lg border border-[#E4E9E5] bg-[#F7F8F6] p-3.5 transition hover:border-[#123C32]">
+                            <p class="text-sm font-bold text-[#17221D]">Salons</p>
+                            <p class="mt-0.5 text-xs text-[#66736D]">Visit milestones &amp; private feedback →</p>
                         </a>
-                        <a href="{{ route('public.business', 'azure-grand-hotel') }}" class="rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 hover:border-emerald-600">
-                            <p class="text-sm font-bold text-emerald-950">Live Hotel Demo</p>
-                            <p class="mt-0.5 text-xs text-emerald-800">Preview Azure Grand Hotel →</p>
+                        <a href="{{ route('register.business') }}" class="rounded-lg border border-[#123C32]/25 bg-[#F4F8F6] p-3.5 transition hover:border-[#123C32]">
+                            <p class="text-sm font-bold text-[#123C32]">Launch Your Storefront</p>
+                            <p class="mt-0.5 text-xs text-[#176B54]">Self-serve business trial →</p>
                         </a>
                     </div>
                 </div>
@@ -289,85 +292,87 @@
         </div>
     </section>
 
-    {{-- Live Sample Businesses --}}
-    <section class="py-16 sm:py-20">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                <div>
-                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Live Multi-Tenant Demo Storefronts</p>
-                    <h2 class="mt-1.5 text-2xl font-extrabold tracking-tight text-stone-950">Same platform infrastructure. Distinct brand experiences.</h2>
+    {{-- Live Multi-Tenant Storefronts (Dynamic DB records) --}}
+    @if ($showcaseTenants->isNotEmpty())
+        <section class="bg-[#F7F8F6] py-16 sm:py-20">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-widest text-[#176B54]">Published Customer Experiences</p>
+                        <h2 class="mt-1.5 text-2xl font-extrabold tracking-tight text-[#17221D]">Same platform infrastructure. Distinct brand experiences.</h2>
+                    </div>
+                </div>
+
+                <div class="mt-8 grid gap-6 md:grid-cols-3">
+                    @foreach ($showcaseTenants as $tenant)
+                        <div class="tl-card overflow-hidden">
+                            <div class="relative h-44 bg-[#123C32]">
+                                @if ($tenant->cover_image_url)
+                                    <img src="{{ $tenant->cover_image_url }}" alt="{{ $tenant->name }}" class="h-full w-full object-cover">
+                                @endif
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
+                                <div class="absolute bottom-3 left-4 right-4 text-white">
+                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-[#E6C596]">{{ $tenant->categoryLabel() }}</span>
+                                    <h3 class="text-base font-bold">{{ $tenant->name }}</h3>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <p class="text-xs leading-relaxed text-[#66736D]">{{ $tenant->tagline ?: 'Digital menu, loyalty pass, guest Wi-Fi and direct feedback.' }}</p>
+                                <div class="mt-4 flex gap-2">
+                                    <a href="{{ route('public.business', $tenant->slug) }}" class="tl-btn-primary flex-1 py-2 text-xs">Open Customer Page</a>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
-
-            <div class="mt-8 grid gap-6 md:grid-cols-3">
-                @foreach ($showcaseTenants as $tenant)
-                    <div class="tl-card overflow-hidden">
-                        <div class="relative h-40 bg-stone-900">
-                            @if ($tenant->cover_image_url)
-                                <img src="{{ $tenant->cover_image_url }}" alt="{{ $tenant->name }}" class="h-full w-full object-cover">
-                            @endif
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent"></div>
-                            <div class="absolute bottom-3 left-4 right-4 text-white">
-                                <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">{{ $tenant->categoryLabel() }}</span>
-                                <h3 class="text-base font-bold">{{ $tenant->name }}</h3>
-                            </div>
-                        </div>
-                        <div class="p-4">
-                            <p class="text-xs leading-relaxed text-stone-600">{{ $tenant->tagline }}</p>
-                            <div class="mt-4 flex gap-2">
-                                <a href="{{ route('public.business', $tenant->slug) }}" class="tl-btn-dark flex-1 py-2 text-xs">Open Customer Page</a>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
+        </section>
+    @endif
 
     {{-- Pricing --}}
-    <section id="pricing" class="border-y border-stone-200 bg-white py-16 sm:py-20">
+    <section id="pricing" class="border-y border-[#E4E9E5] bg-white py-16 sm:py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Transparent Subscription Plans</p>
-                    <h2 class="mt-1.5 text-2xl font-extrabold tracking-tight text-stone-950">Start with a 14-day free trial.</h2>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-[#176B54]">Transparent Subscription Plans</p>
+                    <h2 class="mt-1.5 text-2xl font-extrabold tracking-tight text-[#17221D]">Dynamic INR plans synced with your workspace.</h2>
                 </div>
-                <div class="inline-flex rounded-lg border border-stone-200 bg-[#F7F7F5] p-1 text-xs font-semibold">
-                    <button type="button" @click="billing = 'monthly'" :class="billing === 'monthly' ? 'bg-white text-stone-950 shadow-2xs' : 'text-stone-600'" class="rounded-md px-3.5 py-1.5">Monthly</button>
-                    <button type="button" @click="billing = 'yearly'" :class="billing === 'yearly' ? 'bg-white text-stone-950 shadow-2xs' : 'text-stone-600'" class="rounded-md px-3.5 py-1.5">Yearly</button>
+                <div class="inline-flex rounded-lg border border-[#E4E9E5] bg-[#F7F8F6] p-1 text-xs font-semibold">
+                    <button type="button" @click="billing = 'monthly'" :class="billing === 'monthly' ? 'bg-white text-[#17221D] shadow-2xs' : 'text-[#66736D]'" class="rounded-md px-3.5 py-1.5">Monthly</button>
+                    <button type="button" @click="billing = 'yearly'" :class="billing === 'yearly' ? 'bg-white text-[#17221D] shadow-2xs' : 'text-[#66736D]'" class="rounded-md px-3.5 py-1.5">Yearly</button>
                 </div>
             </div>
 
             <div class="mt-8 grid gap-6 lg:grid-cols-3">
                 @foreach ($plans as $plan)
                     @php $featured = $plan->slug === 'growth'; @endphp
-                    <div class="flex flex-col justify-between rounded-xl p-6 {{ $featured ? 'border-2 border-emerald-700 bg-[#0F1714] text-white' : 'border border-stone-200 bg-[#F7F7F5] text-stone-900' }}">
+                    <div class="flex flex-col justify-between rounded-xl p-6 {{ $featured ? 'border-2 border-[#123C32] bg-[#123C32] text-white' : 'border border-[#E4E9E5] bg-[#F7F8F6] text-[#17221D]' }}">
                         <div>
                             <div class="flex items-center justify-between">
                                 <h3 class="text-lg font-bold">{{ $plan->name }}</h3>
                                 @if ($featured)
-                                    <span class="rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Most Chosen</span>
+                                    <span class="rounded bg-[#C58A43] px-2 py-0.5 text-[10px] font-bold uppercase text-white">Popular</span>
                                 @endif
                             </div>
-                            <p class="mt-1 text-xs {{ $featured ? 'text-stone-400' : 'text-stone-600' }}">{{ $plan->tagline }}</p>
+                            <p class="mt-1 text-xs {{ $featured ? 'text-emerald-100/80' : 'text-[#66736D]' }}">{{ $plan->tagline }}</p>
                             <div class="mt-5 flex items-baseline gap-1">
                                 <span class="tabular-nums text-3xl font-extrabold" x-text="billing === 'monthly' ? '₹{{ number_format($plan->monthly_price_inr) }}' : '₹{{ number_format($plan->yearly_price_inr) }}'"></span>
-                                <span class="text-xs {{ $featured ? 'text-stone-400' : 'text-stone-500' }}" x-text="billing === 'monthly' ? '/month' : '/year'"></span>
+                                <span class="text-xs {{ $featured ? 'text-emerald-100/70' : 'text-[#66736D]' }}" x-text="billing === 'monthly' ? '/month' : '/year'"></span>
                             </div>
-                            <p class="mt-1 text-xs {{ $featured ? 'text-emerald-300' : 'text-emerald-700' }}">Up to {{ $plan->max_branches }} {{ Str::plural('branch', $plan->max_branches) }} · {{ $plan->max_staff }} {{ Str::plural('staff seat', $plan->max_staff) }}</p>
+                            <p class="mt-1 text-xs {{ $featured ? 'text-[#E6C596]' : 'text-[#176B54]' }}">Up to {{ $plan->max_branches }} {{ Str::plural('branch', $plan->max_branches) }} · {{ $plan->max_staff }} {{ Str::plural('staff seat', $plan->max_staff) }}</p>
 
                             <ul class="mt-5 space-y-2 text-xs">
                                 @foreach ($plan->featureLabels() as $key => $label)
                                     @php $enabled = $plan->hasFeature($key); @endphp
-                                    <li class="flex items-center gap-2 {{ $enabled ? '' : ($featured ? 'text-stone-600 line-through' : 'text-stone-400 line-through') }}">
-                                        <i data-lucide="{{ $enabled ? 'check' : 'x' }}" class="h-3.5 w-3.5 shrink-0 {{ $enabled ? 'text-emerald-500' : 'text-stone-400' }}"></i>
+                                    <li class="flex items-center gap-2 {{ $enabled ? '' : ($featured ? 'text-emerald-100/35 line-through' : 'text-[#66736D]/60 line-through') }}">
+                                        <i data-lucide="{{ $enabled ? 'check' : 'x' }}" class="h-3.5 w-3.5 shrink-0 {{ $enabled ? ($featured ? 'text-[#E6C596]' : 'text-[#176B54]') : 'text-stone-400' }}"></i>
                                         <span>{{ $label }}</span>
                                     </li>
                                 @endforeach
                             </ul>
                         </div>
 
-                        <a href="{{ route('register.business') }}" class="mt-7 block rounded-lg py-2.5 text-center text-xs font-bold {{ $featured ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'border border-stone-300 bg-white text-stone-900 hover:bg-stone-50' }}">
+                        <a href="{{ route('register.business') }}" class="mt-7 block rounded-lg py-2.5 text-center text-xs font-bold {{ $featured ? 'bg-[#C58A43] text-white hover:bg-[#B27934]' : 'border border-[#E4E9E5] bg-white text-[#17221D] hover:bg-stone-50' }}">
                             Start {{ $plan->trial_days }}-Day Trial
                         </a>
                     </div>
@@ -377,9 +382,9 @@
     </section>
 
     {{-- FAQ & Contact --}}
-    <section id="faq" class="py-16 sm:py-20">
+    <section id="faq" class="bg-[#F7F8F6] py-16 sm:py-20">
         <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <h2 class="text-2xl font-extrabold tracking-tight text-stone-950">Frequently Asked Questions</h2>
+            <h2 class="text-2xl font-extrabold tracking-tight text-[#17221D]">Frequently Asked Questions</h2>
             <div class="mt-6 space-y-2.5">
                 @php
                     $faqs = [
@@ -391,11 +396,11 @@
                 @endphp
                 @foreach ($faqs as $idx => $faq)
                     <div class="tl-card">
-                        <button type="button" @click="openFaq = openFaq === {{ $idx }} ? -1 : {{ $idx }}" class="flex w-full items-center justify-between px-5 py-4 text-left text-sm font-bold text-stone-950">
+                        <button type="button" @click="openFaq = openFaq === {{ $idx }} ? -1 : {{ $idx }}" class="flex w-full items-center justify-between px-5 py-4 text-left text-sm font-bold text-[#17221D]">
                             <span>{{ $faq['q'] }}</span>
-                            <i data-lucide="chevron-down" class="h-4 w-4 text-stone-500 transition" :class="openFaq === {{ $idx }} ? 'rotate-180' : ''"></i>
+                            <i data-lucide="chevron-down" class="h-4 w-4 text-[#66736D] transition" :class="openFaq === {{ $idx }} ? 'rotate-180' : ''"></i>
                         </button>
-                        <div x-show="openFaq === {{ $idx }}" x-cloak class="border-t border-stone-100 px-5 py-3.5 text-sm leading-relaxed text-stone-600">
+                        <div x-show="openFaq === {{ $idx }}" x-cloak class="border-t border-[#E4E9E5] px-5 py-3.5 text-sm leading-relaxed text-[#66736D]">
                             {{ $faq['a'] }}
                         </div>
                     </div>
@@ -404,12 +409,12 @@
         </div>
     </section>
 
-    <section id="contact" class="border-t border-stone-200 bg-white py-16">
+    <section id="contact" class="border-t border-[#E4E9E5] bg-white py-16">
         <div class="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
             <div class="lg:col-span-5">
-                <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Contact &amp; Pilot Onboarding</p>
-                <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-stone-950">Plan a rollout for your cafe, restaurant, or hotel.</h2>
-                <p class="mt-3 text-sm leading-relaxed text-stone-600">Reach our team at <span class="font-semibold text-stone-900">support@taploop.app</span> or submit the form for NFC stand sizing and multi-branch setup.</p>
+                <p class="text-xs font-semibold uppercase tracking-widest text-[#176B54]">Contact &amp; Pilot Onboarding</p>
+                <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-[#17221D]">Plan a rollout for your cafe, restaurant, or hotel.</h2>
+                <p class="mt-3 text-sm leading-relaxed text-[#66736D]">Reach our team at <span class="font-semibold text-[#17221D]">support@taploop.app</span> or submit the form for NFC stand sizing and multi-branch setup.</p>
                 <button type="button" @click="demoModal = true" class="tl-btn-secondary mt-5 text-xs">Request Guided Demo</button>
             </div>
             <div class="tl-card p-6 lg:col-span-7">
@@ -438,18 +443,18 @@
                         <label class="tl-label">Message</label>
                         <textarea name="message" rows="3" required class="tl-input mt-1" placeholder="Number of locations, tables, or rooms..."></textarea>
                     </div>
-                    <button type="submit" class="tl-btn-dark">Send Message</button>
+                    <button type="submit" class="tl-btn-primary">Send Message</button>
                 </form>
             </div>
         </div>
     </section>
 
     {{-- Demo Modal --}}
-    <div x-show="demoModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4">
-        <div @click.away="demoModal = false" class="w-full max-w-md rounded-xl border border-stone-200 bg-white p-6 shadow-xl">
+    <div x-show="demoModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#17221D]/60 p-4">
+        <div @click.away="demoModal = false" class="w-full max-w-md rounded-xl border border-[#E4E9E5] bg-white p-6 shadow-xl">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-stone-950">Request Live Demo</h3>
-                <button type="button" @click="demoModal = false" class="rounded p-1 text-stone-400 hover:bg-stone-100">✕</button>
+                <h3 class="text-base font-bold text-[#17221D]">Request Live Demo</h3>
+                <button type="button" @click="demoModal = false" class="rounded p-1 text-[#66736D] hover:bg-stone-100">✕</button>
             </div>
             <form method="POST" action="{{ route('landing.contact') }}" class="mt-4 space-y-3">
                 @csrf
@@ -464,15 +469,15 @@
         </div>
     </div>
 
-    <footer class="border-t border-stone-200 bg-[#F7F7F5] py-8">
-        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-stone-500 sm:flex-row sm:px-6 lg:px-8">
-            <span class="font-semibold text-stone-800">TapLoop SaaS</span>
-            <div class="flex flex-wrap gap-5 font-medium text-stone-600">
-                <a href="{{ route('solutions.show', 'cafes') }}" class="hover:text-stone-950">Cafes</a>
-                <a href="{{ route('solutions.show', 'restaurants') }}" class="hover:text-stone-950">Restaurants</a>
-                <a href="{{ route('solutions.show', 'hotels') }}" class="hover:text-stone-950">Hotels</a>
-                <a href="{{ route('privacy.policy') }}" class="hover:text-stone-950">Privacy &amp; Data Policy</a>
-                <a href="{{ route('login') }}" class="hover:text-stone-950">Portal Login</a>
+    <footer class="border-t border-[#E4E9E5] bg-[#F7F8F6] py-8">
+        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-[#66736D] sm:flex-row sm:px-6 lg:px-8">
+            <span class="font-semibold text-[#17221D]">TapLoop SaaS</span>
+            <div class="flex flex-wrap gap-5 font-medium text-[#66736D]">
+                <a href="{{ route('solutions.show', 'cafes') }}" class="hover:text-[#17221D]">Cafes</a>
+                <a href="{{ route('solutions.show', 'restaurants') }}" class="hover:text-[#17221D]">Restaurants</a>
+                <a href="{{ route('solutions.show', 'hotels') }}" class="hover:text-[#17221D]">Hotels</a>
+                <a href="{{ route('privacy.policy') }}" class="hover:text-[#17221D]">Privacy &amp; Data Policy</a>
+                <a href="{{ route('login') }}" class="hover:text-[#17221D]">Portal Login</a>
             </div>
         </div>
     </footer>

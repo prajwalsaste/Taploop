@@ -22,10 +22,21 @@
     $primaryHex = $palette['primary'];
     $accentHex = $palette['accent'];
     $primaryTextHex = $palette['primary_fg'];
+    $canvasHex = $palette['canvas'];
+    $surfaceHex = $palette['surface'];
+    $borderHex = $palette['border'];
     $typography = $config['typography'] ?? 'playfair';
-    $themePreset = $config['theme_preset'] ?? 'artisan_coffee';
+    $themePreset = \App\Models\Tenant::resolveThemeKey($config['theme_preset'] ?? 'boutique_luxury');
+    $themePresetsMap = collect(\App\Models\Tenant::themePresets())->map(fn ($p) => [
+        'canvas' => $p['canvas'],
+        'surface' => $p['surface'],
+        'border' => $p['border'],
+        'primary_color' => $p['primary_color'],
+        'accent_color' => $p['accent_color'],
+    ])->all();
     $isHotel = $tenant->isHotel();
     $socials = collect($tenant->socialLinksList())->pluck('url', 'platform')->all();
+    $hotelGallery = is_array($tenant->hotel_gallery ?? null) ? array_values(array_filter($tenant->hotel_gallery)) : [];
 
     $initialShowCover = (bool) ($config['show_cover'] ?? true);
     $initialShowHotel = (bool) ($config['show_hotel_services'] ?? $isHotel);
@@ -70,6 +81,32 @@
         menuTracked: false,
         menuQuery: '',
         activeCategory: 'all',
+        activeItem: null,
+        selectedVariationIdx: 0,
+        activeGalleryPhoto: null,
+        themePresetsMap: @js($themePresetsMap),
+        themeKey() {
+            const raw = (this.isPreview && typeof themePreset !== 'undefined') ? themePreset : @js($themePreset);
+            const legacy = { artisan_coffee: 'espresso_artisan', modern_bistro: 'contemporary_cafe', boutique_hotel: 'hotel_signature', contemporary_luxe: 'boutique_luxury' };
+            return legacy[raw] || (this.themePresetsMap[raw] ? raw : 'boutique_luxury');
+        },
+        activeCanvas() {
+            return (this.themePresetsMap[this.themeKey()] || {}).canvas || @js($canvasHex);
+        },
+        activeSurface() {
+            return (this.themePresetsMap[this.themeKey()] || {}).surface || @js($surfaceHex);
+        },
+        activeBorder() {
+            return (this.themePresetsMap[this.themeKey()] || {}).border || @js($borderHex);
+        },
+        openMenuItem(item) {
+            this.selectedVariationIdx = 0;
+            this.activeItem = item;
+            if (item && item.id) {
+                this.trackItemClick(item.id);
+            }
+            this.$nextTick(() => window.refreshLucideIcons && window.refreshLucideIcons());
+        },
         contrastText(hex) {
             const c = String(hex || '#292420').replace('#', '');
             if (c.length !== 6) return '#FFFDF9';
@@ -179,7 +216,15 @@
     @if ($isPreview)
         x-effect="if (typeof previewTab !== 'undefined') { launchVisible = (previewTab === 'launch'); if (previewTab !== 'launch') screen = previewTab; }"
     @endif
-    class="relative {{ $isPreview ? 'min-h-full' : 'tl-dvh-shell' }} bg-[#F8F5EF] text-[#292420]"
+    :data-theme="themeKey()"
+    data-theme="{{ $themePreset }}"
+    :style="{
+        backgroundColor: activeCanvas(),
+        '--tl-sf-canvas': activeCanvas(),
+        '--tl-sf-surface': activeSurface(),
+        '--tl-sf-border': activeBorder()
+    }"
+    class="relative {{ $isPreview ? 'min-h-full' : 'tl-dvh-shell' }} text-[#292420]"
 >
     @if ($isDraftPreview)
         <div class="tl-safe-top bg-[#C1A580] px-4 py-1.5 text-center text-[11px] font-bold tracking-wide text-[#292420]">
@@ -290,42 +335,55 @@
         class="{{ $isPreview ? 'pb-7' : 'tl-dvh-shell tl-safe-bottom flex flex-col justify-between' }}"
     >
         <div>
-        {{-- Edge-to-Edge Business Cover Photograph (Zero text overlaid) --}}
+        {{-- Edge-to-Edge Business Cover Photograph (Theme-composed header) --}}
         @if ($tenant->cover_image_url)
             <div
                 x-show="isPreview && typeof showCover !== 'undefined' ? showCover : @js($initialShowCover)"
-                style="height: clamp(134px, calc(20dvh + env(safe-area-inset-top, 0px)), 176px);"
-                class="w-full overflow-hidden bg-[#E8E1D8]"
+                style="height: clamp(134px, calc(20dvh + env(safe-area-inset-top, 0px)), 178px);"
+                :class="{
+                    'rounded-b-[24px] mx-0 shadow-xs': themeKey() === 'contemporary_cafe',
+                    'border-b-[3px]': themeKey() === 'hotel_signature'
+                }"
+                :style="themeKey() === 'hotel_signature' ? { borderColor: isPreview && typeof accentColor !== 'undefined' ? accentColor : @js($accentHex) } : {}"
+                class="relative w-full overflow-hidden bg-[#E8E1D8]"
             >
                 <img
                     src="{{ $tenant->cover_image_url }}"
                     alt="{{ $tenant->name }}"
                     class="h-full w-full object-cover"
                 >
+                <div
+                    x-show="themeKey() === 'espresso_artisan' || themeKey() === 'hotel_signature'"
+                    class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/30 to-transparent"
+                ></div>
             </div>
         @else
             <div
                 x-show="isPreview && typeof showCover !== 'undefined' ? showCover : @js($initialShowCover)"
                 style="height: calc(108px + env(safe-area-inset-top, 0px));"
+                :class="{ 'rounded-b-[24px]': themeKey() === 'contemporary_cafe' }"
                 class="w-full"
                 :style="{ backgroundColor: isPreview && typeof primaryColor !== 'undefined' ? primaryColor : @js($primaryHex) }"
             ></div>
         @endif
 
         {{-- Architectural Logo Crest + Editorial Business Identity --}}
-        <div class="px-5">
+        <div class="relative z-10 px-5">
             <div class="flex items-end justify-between gap-3" :class="(isPreview && typeof showCover !== 'undefined' ? showCover : @js($initialShowCover)) ? '-mt-7' : 'tl-safe-top pt-5'">
                 @if ($tenant->logo_url)
                     <img
                         src="{{ $tenant->logo_url }}"
                         alt="{{ $tenant->name }} logo"
-                        class="h-[54px] w-[54px] shrink-0 rounded-[14px] border-[3px] border-[#F8F5EF] bg-[#FFFDF9] object-cover shadow-xs"
+                        :class="themeKey() === 'espresso_artisan' ? 'rounded-full ring-2 ring-[#C58A43]/40' : 'rounded-[14px]'"
+                        :style="{ borderColor: activeCanvas() }"
+                        class="h-[56px] w-[56px] shrink-0 border-[3px] bg-[#FFFDF9] object-cover shadow-xs"
                     >
                 @else
                     <div
-                        class="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-[14px] border-[3px] border-[#F8F5EF] text-[20px] font-semibold shadow-xs"
-                        :class="titleFontClass()"
+                        class="flex h-[56px] w-[56px] shrink-0 items-center justify-center border-[3px] text-[20px] font-semibold shadow-xs"
+                        :class="[titleFontClass(), themeKey() === 'espresso_artisan' ? 'rounded-full' : 'rounded-[14px]']"
                         :style="{
+                            borderColor: activeCanvas(),
                             backgroundColor: isPreview && typeof primaryColor !== 'undefined' ? primaryColor : @js($primaryHex),
                             color: isPreview && typeof primaryColor !== 'undefined' ? contrastText(primaryColor) : @js($primaryTextHex)
                         }"
@@ -338,7 +396,7 @@
                     <div class="mb-0.5 inline-flex shrink-0 items-center rounded-[9px] border border-[#E8E1D8] bg-[#FFFDF9] p-0.5">
                         @foreach (['en' => 'EN', 'hi' => 'हिं', 'mr' => 'मर'] as $code => $lbl)
                             <a href="{{ request()->fullUrlWithQuery(['lang' => $code]) }}"
-                               class="rounded-[7px] px-2 py-0.5 text-[10px] font-semibold transition {{ $activeLang === $code ? 'bg-[#292420] text-[#FFFDF9]' : 'text-[#786E65] hover:text-[#292420]' }}">
+                               class="rounded-[7px] px-2 py-0.5 text-[10px] font-semibold transition {{ $activeLang === $code ? 'bg-[#17221D] text-white' : 'text-[#66736D] hover:text-[#17221D]' }}">
                                 {{ $lbl }}
                             </a>
                         @endforeach
@@ -346,9 +404,9 @@
                 @endif
             </div>
 
-            <div class="mt-3">
+            <div class="mt-3" :class="themeKey() === 'hotel_signature' ? 'border-l-2 pl-3' : ''" :style="themeKey() === 'hotel_signature' ? { borderColor: isPreview && typeof accentColor !== 'undefined' ? accentColor : @js($accentHex) } : {}">
                 <h1
-                    class="text-[25px] font-semibold leading-[1.16] tracking-[-0.015em] text-[#292420]"
+                    class="text-[24px] font-semibold leading-[1.16] tracking-[-0.015em] text-[#292420]"
                     :class="titleFontClass()"
                     x-text="isPreview && typeof name !== 'undefined' ? name : @js($tenant->name)"
                 >{{ $tenant->name }}</h1>
@@ -928,16 +986,36 @@
                     @foreach ($categories as $cat)
                         <div x-show="activeCategory === 'all' || activeCategory === '{{ $cat->id }}'" class="space-y-2.5">
                             <div class="flex items-center gap-3">
+                                @if ($cat->image_url)
+                                    <img src="{{ $cat->image_url }}" alt="{{ $cat->name }}" class="h-9 w-9 shrink-0 rounded-[9px] border border-[#E8E1D8] object-cover">
+                                @endif
                                 <h3 class="text-[17px] font-semibold text-[#292420]" :class="titleFontClass()">{{ $cat->name }}</h3>
                                 <span class="h-px flex-1 bg-[#E8E1D8]"></span>
                             </div>
 
                             <div class="overflow-hidden rounded-[16px] border border-[#E8E1D8] bg-[#FFFDF9] divide-y divide-[#E8E1D8]/75">
                                 @foreach ($cat->items as $item)
-                                    <div
-                                        @click="trackItemClick({{ $item->id }})"
+                                    @php
+                                        $variationsList = collect($item->variations ?? [])->map(fn ($v) => [
+                                            'name' => $v['label'] ?? $v['name'] ?? '',
+                                            'price_inr' => (float) ($v['price_inr'] ?? 0),
+                                        ])->filter(fn ($v) => $v['name'] !== '')->values()->all();
+                                        $itemPayload = [
+                                            'id' => $item->id,
+                                            'name' => $item->name,
+                                            'description' => $item->description,
+                                            'price_inr' => (float) $item->price_inr,
+                                            'diet_type' => $item->diet_type,
+                                            'image_url' => $item->image_url,
+                                            'variations' => $variationsList,
+                                            'category' => $cat->name,
+                                        ];
+                                    @endphp
+                                    <button
+                                        type="button"
+                                        @click='openMenuItem(@json($itemPayload))'
                                         x-show="!menuQuery.trim() || @js(strtolower($item->name . ' ' . ($item->description ?? ''))).includes(menuQuery.trim().toLowerCase())"
-                                        class="flex cursor-pointer items-center gap-3.5 px-4 py-3.5 transition hover:bg-[#F8F5EF]/60"
+                                        class="flex w-full cursor-pointer items-center gap-3.5 px-4 py-3.5 text-left transition hover:bg-[#F8F5EF]/60"
                                     >
                                         <div class="min-w-0 flex-1">
                                             <div class="flex items-center gap-2">
@@ -949,12 +1027,19 @@
                                             @if ($item->description)
                                                 <p class="mt-1 line-clamp-2 text-[12px] leading-relaxed text-[#786E65]">{{ $item->description }}</p>
                                             @endif
-                                            <p class="mt-1.5 font-mono text-[13px] font-semibold text-[#292420]">₹{{ number_format((float) $item->price_inr, 0) }}</p>
+                                            <div class="mt-1.5 flex flex-wrap items-center gap-2">
+                                                <span class="font-mono text-[13px] font-semibold text-[#292420]">₹{{ number_format((float) $item->price_inr, 0) }}</span>
+                                                @if (!empty($variationsList))
+                                                    <span class="rounded-md border border-[#E8E1D8] bg-[#F8F5EF] px-1.5 py-0.5 text-[10px] font-semibold text-[#786E65]">
+                                                        {{ count($variationsList) }} {{ Str::plural('option', count($variationsList)) }}
+                                                    </span>
+                                                @endif
+                                            </div>
                                         </div>
                                         @if ($item->image_url)
                                             <img src="{{ $item->image_url }}" alt="{{ $item->name }}" class="h-[62px] w-[62px] shrink-0 rounded-[12px] border border-[#E8E1D8] bg-[#F8F5EF] object-cover">
                                         @endif
-                                    </div>
+                                    </button>
                                 @endforeach
                             </div>
                         </div>
@@ -965,6 +1050,60 @@
                     Digital menu is being curated.
                 </div>
             @endif
+        </div>
+
+        {{-- Menu Item Detail Drawer / Sheet --}}
+        <div
+            x-show="activeItem"
+            x-cloak
+            role="dialog"
+            aria-modal="true"
+            @click.self="activeItem = null"
+            class="fixed inset-0 z-50 flex items-end justify-center bg-[#292420]/45 p-3 backdrop-blur-[2px] sm:items-center"
+        >
+            <div class="tl-sheet-enter w-full max-w-[400px] overflow-hidden rounded-[22px] border border-[#E8E1D8] bg-[#FFFDF9] shadow-2xl">
+                <template x-if="activeItem">
+                    <div>
+                        <div class="relative bg-[#F8F5EF]" x-show="activeItem.image_url">
+                            <img :src="activeItem.image_url" :alt="activeItem.name" class="h-52 w-full object-cover">
+                            <button type="button" @click="activeItem = null" class="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#292420] shadow" aria-label="Close item details">✕</button>
+                        </div>
+                        <div class="p-5">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="rounded border px-1.5 py-0.5 text-[10px] font-bold uppercase" :class="activeItem.diet_type === 'non_veg' ? 'border-rose-300 bg-rose-50 text-rose-800' : 'border-emerald-300 bg-emerald-50 text-emerald-800'" x-text="activeItem.diet_type === 'non_veg' ? 'Non-Veg' : (activeItem.diet_type === 'egg' ? 'Egg' : 'Veg')"></span>
+                                        <span class="text-[11px] font-medium text-[#786E65]" x-text="activeItem.category"></span>
+                                    </div>
+                                    <h3 class="mt-1.5 text-[20px] font-semibold text-[#292420]" :class="titleFontClass()" x-text="activeItem.name"></h3>
+                                </div>
+                                <button type="button" x-show="!activeItem.image_url" @click="activeItem = null" class="flex h-8 w-8 items-center justify-center rounded-full border border-[#E8E1D8] bg-[#F8F5EF] text-[#292420]" aria-label="Close item details">✕</button>
+                            </div>
+                            <p x-show="activeItem.description" class="mt-2 text-[13px] leading-relaxed text-[#786E65]" x-text="activeItem.description"></p>
+
+                            <div class="mt-4" x-show="activeItem.variations && activeItem.variations.length > 0">
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-[#786E65]">Portions &amp; Variations</p>
+                                <div class="mt-2 space-y-1.5">
+                                    <template x-for="(v, idx) in activeItem.variations" :key="idx">
+                                        <button type="button" @click="selectedVariationIdx = idx" class="flex w-full items-center justify-between rounded-[11px] border px-3.5 py-2.5 text-left text-[13px] transition" :class="selectedVariationIdx === idx ? 'border-[#123C32] bg-[#F4F8F6] font-semibold text-[#17221D]' : 'border-[#E8E1D8] bg-white text-[#292420]'">
+                                            <span x-text="v.name"></span>
+                                            <span class="font-mono font-bold" x-text="'₹' + Number(v.price_inr).toLocaleString('en-IN')"></span>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 flex items-center justify-between border-t border-[#E8E1D8] pt-3.5">
+                                <div>
+                                    <span class="text-[11px] uppercase tracking-wider text-[#786E65]">Menu Price</span>
+                                    <p class="font-mono text-[18px] font-bold text-[#17221D]" x-text="'₹' + Number((activeItem.variations && activeItem.variations[selectedVariationIdx]) ? activeItem.variations[selectedVariationIdx].price_inr : activeItem.price_inr).toLocaleString('en-IN')"></p>
+                                </div>
+                                <button type="button" @click="activeItem = null" class="tl-btn-primary px-5 py-2 text-[12px]">Back to Menu</button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
         </div>
     </div>
 
@@ -1162,6 +1301,19 @@
             </div>
 
             <div class="space-y-4 p-4">
+                @if (!empty($hotelGallery))
+                    <div class="space-y-2">
+                        <p class="text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#786E65]">Property &amp; Rooms Gallery</p>
+                        <div class="flex gap-2.5 overflow-x-auto pb-1">
+                            @foreach ($hotelGallery as $gUrl)
+                                <button type="button" @click="activeGalleryPhoto = @js($gUrl)" class="shrink-0 overflow-hidden rounded-[13px] border border-[#E8E1D8] bg-[#FFFDF9]">
+                                    <img src="{{ $gUrl }}" alt="{{ $tenant->name }} room view" class="h-28 w-44 object-cover">
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
                 <div class="rounded-[16px] border border-[#E8E1D8] bg-[#FFFDF9] p-4">
                     <h2 class="text-[17px] font-semibold text-[#292420]" :class="titleFontClass()">{{ __('taploop.hotel_info_timings') }}</h2>
                     <dl class="mt-3 grid grid-cols-2 gap-2.5 text-[12px]">
@@ -1170,13 +1322,29 @@
                             <dd class="mt-0.5 font-semibold text-[#292420]">{{ $industryConfig['breakfast_timings'] ?? '7:00 AM – 10:30 AM' }}</dd>
                         </div>
                         <div class="rounded-[11px] bg-[#F8F5EF] p-3">
-                            <dt class="font-medium text-[#786E65]">{{ __('taploop.checkout_reception') }}</dt>
-                            <dd class="mt-0.5 font-semibold text-[#292420]">{{ $industryConfig['checkout_time'] ?? '11:00 AM' }}</dd>
-                            @if (!empty($industryConfig['reception_phone']))
-                                <dd class="mt-0.5 font-mono text-[11px] text-[#B66A4B]">{{ $industryConfig['reception_phone'] }}</dd>
-                            @endif
+                            <dt class="font-medium text-[#786E65]">Check-in / Check-out</dt>
+                            <dd class="mt-0.5 font-semibold text-[#292420]">{{ $industryConfig['checkin_time'] ?? '2:00 PM' }} · {{ $industryConfig['checkout_time'] ?? '11:00 AM' }}</dd>
+                        </div>
+                        <div class="rounded-[11px] bg-[#F8F5EF] p-3">
+                            <dt class="font-medium text-[#786E65]">Reception Desk</dt>
+                            <dd class="mt-0.5 font-mono text-[11.5px] font-semibold text-[#123C32]">{{ $industryConfig['reception_phone'] ?: 'Dial 9 / Front Desk' }}</dd>
+                        </div>
+                        <div class="rounded-[11px] bg-[#F8F5EF] p-3">
+                            <dt class="font-medium text-[#786E65]">Emergency Contact</dt>
+                            <dd class="mt-0.5 font-semibold text-[#292420]">{{ $industryConfig['emergency_contact'] ?: 'Front Desk 24×7' }}</dd>
                         </div>
                     </dl>
+
+                    @if (!empty($industryConfig['facilities']))
+                        <div class="mt-4">
+                            <p class="text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#786E65]">Property Facilities</p>
+                            <ul class="mt-2 flex flex-wrap gap-1.5 text-[11.5px]">
+                                @foreach ($industryConfig['facilities'] as $fac)
+                                    <li class="rounded-[8px] border border-[#E8E1D8] bg-[#F8F5EF] px-2.5 py-1 font-medium text-[#292420]">{{ $fac }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
 
                     @if (!empty($industryConfig['services_directory']))
                         <div class="mt-4 space-y-2">
@@ -1185,13 +1353,32 @@
                                 <div class="rounded-[11px] border border-[#E8E1D8] bg-[#F8F5EF]/50 px-3.5 py-2.5 text-[12px]">
                                     <div class="flex items-center justify-between font-semibold text-[#292420]">
                                         <span>{{ $svc['name'] }}</span>
-                                        <span class="font-mono text-[11px] text-[#B66A4B]">{{ $svc['hours'] }}</span>
+                                        <span class="font-mono text-[11px] text-[#C58A43]">{{ $svc['hours'] }}</span>
                                     </div>
                                     <p class="mt-0.5 text-[#786E65]">{{ $svc['note'] }}</p>
                                 </div>
                             @endforeach
                         </div>
                     @endif
+
+                    @if (!empty($industryConfig['local_recommendations']))
+                        <div class="mt-4 space-y-2 border-t border-[#E8E1D8] pt-3">
+                            <p class="text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#786E65]">Guest Recommendations</p>
+                            @foreach ($industryConfig['local_recommendations'] as $rec)
+                                <div class="rounded-[11px] bg-[#F8F5EF]/70 px-3.5 py-2 text-[12px]">
+                                    <p class="font-semibold text-[#292420]">{{ $rec['name'] ?? '' }}</p>
+                                    @if (!empty($rec['note']))
+                                        <p class="mt-0.5 text-[#786E65]">{{ $rec['note'] }}</p>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                {{-- Full Gallery Lightbox --}}
+                <div x-show="activeGalleryPhoto" x-cloak @click="activeGalleryPhoto = null" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+                    <img :src="activeGalleryPhoto" alt="Room photograph" class="max-h-[82dvh] max-w-full rounded-[16px] object-contain">
                 </div>
 
                 <div class="rounded-[16px] border border-[#E8E1D8] bg-[#FFFDF9] p-4">
@@ -1231,10 +1418,19 @@
                         @if ($verifiedStay->requests->isNotEmpty())
                             <div class="mt-4 space-y-2 border-t border-[#E8E1D8] pt-3 text-[12px]">
                                 <p class="font-semibold uppercase tracking-wider text-[#786E65]">Your Stay Requests</p>
-                                @foreach ($verifiedStay->requests->take(4) as $hr)
+                                @foreach ($verifiedStay->requests->take(5) as $hr)
+                                    @php
+                                        $reqTone = match ($hr->status) {
+                                            'accepted' => 'border-sky-200 bg-sky-50 text-sky-800',
+                                            'in_progress' => 'border-amber-200 bg-amber-50 text-amber-800',
+                                            'completed' => 'border-emerald-200 bg-emerald-50 text-emerald-800',
+                                            'cancelled' => 'border-stone-200 bg-stone-100 text-stone-500',
+                                            default => 'border-[#E8E1D8] bg-[#FFFDF9] text-[#B66A4B]',
+                                        };
+                                    @endphp
                                     <div class="flex items-center justify-between rounded-[10px] bg-[#F8F5EF] px-3 py-2">
                                         <span class="font-medium text-[#292420]">{{ $hr->title }}</span>
-                                        <span class="rounded-[6px] border border-[#E8E1D8] bg-[#FFFDF9] px-2 py-0.5 text-[10px] font-bold uppercase text-[#B66A4B]">{{ $hr->status }}</span>
+                                        <span class="rounded-[6px] border px-2 py-0.5 text-[10px] font-bold uppercase {{ $reqTone }}">{{ str_replace('_', ' ', $hr->status) }}</span>
                                     </div>
                                 @endforeach
                             </div>

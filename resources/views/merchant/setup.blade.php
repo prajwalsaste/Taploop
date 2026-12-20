@@ -12,7 +12,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('merchant.setup.update') }}" class="space-y-5">
+    <form method="POST" action="{{ route('merchant.setup.update') }}" enctype="multipart/form-data" class="space-y-5">
         @csrf
         @method('PUT')
 
@@ -43,8 +43,8 @@
                 <label for="primary_color" class="tl-label">Primary Brand Color</label>
                 <div class="mt-1.5 flex items-center gap-2">
                     <input id="primary_color" name="primary_color" type="color" value="{{ old('primary_color', $tenant->primary_color) }}"
-                        class="h-10 w-14 cursor-pointer rounded-lg border border-stone-200 bg-white p-1">
-                    <span class="font-mono text-xs text-stone-500">{{ old('primary_color', $tenant->primary_color) }}</span>
+                        class="h-10 w-14 cursor-pointer rounded-lg border border-[#E4E9E5] bg-white p-1">
+                    <span class="font-mono text-xs text-[#66736D]">{{ old('primary_color', $tenant->primary_color) }}</span>
                 </div>
             </div>
 
@@ -52,8 +52,8 @@
                 <label for="accent_color" class="tl-label">Accent Color</label>
                 <div class="mt-1.5 flex items-center gap-2">
                     <input id="accent_color" name="accent_color" type="color" value="{{ old('accent_color', $tenant->accent_color) }}"
-                        class="h-10 w-14 cursor-pointer rounded-lg border border-stone-200 bg-white p-1">
-                    <span class="font-mono text-xs text-stone-500">{{ old('accent_color', $tenant->accent_color) }}</span>
+                        class="h-10 w-14 cursor-pointer rounded-lg border border-[#E4E9E5] bg-white p-1">
+                    <span class="font-mono text-xs text-[#66736D]">{{ old('accent_color', $tenant->accent_color) }}</span>
                 </div>
             </div>
 
@@ -69,12 +69,19 @@
                     class="tl-input mt-1.5">
             </div>
 
-            <div class="sm:col-span-2">
-                <label for="cover_image_url" class="tl-label">Storefront Cover Photo URL (Optional)</label>
-                <input id="cover_image_url" name="cover_image_url" type="url" value="{{ old('cover_image_url', $tenant->cover_image_url) }}"
-                    class="tl-input mt-1.5"
-                    placeholder="https://images.unsplash.com/...">
+            <div>
+                <x-ui.media-uploader name="logo_file" label="Business Logo" profile="logo" :initialUrl="$tenant->logo_url" />
             </div>
+
+            <div>
+                <x-ui.media-uploader name="cover_file" label="Storefront Cover Photo" profile="cover" :initialUrl="$tenant->cover_image_url" />
+            </div>
+
+            @if ($tenant->isHotel())
+                <div class="sm:col-span-2">
+                    <x-ui.media-uploader name="hotel_gallery_files" label="Property &amp; Room Photos" profile="gallery" :multiple="true" :initialGallery="$tenant->hotel_gallery ?? []" />
+                </div>
+            @endif
         </div>
 
         <div class="grid gap-4 border-t border-stone-100 pt-5 sm:grid-cols-2">

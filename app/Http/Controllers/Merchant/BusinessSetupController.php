@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Merchant;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class BusinessSetupController extends Controller
@@ -23,7 +25,7 @@ class BusinessSetupController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:160'],
-            'category' => ['required', 'in:cafe,restaurant,hotel,bakery,ice_cream,salon,retail,other'],
+            'category' => ['required', Rule::in(array_keys(Tenant::categories()))],
             'tagline' => ['nullable', 'string', 'max:255'],
             'primary_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'accent_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
@@ -34,17 +36,56 @@ class BusinessSetupController extends Controller
             'billing_address' => ['nullable', 'string', 'max:255'],
             'billing_state' => ['nullable', 'string', 'max:80'],
             'default_locale' => ['nullable', 'in:en,hi,mr'],
-            'cover_image_url' => ['nullable', 'url', 'max:500'],
             'retention_days' => ['nullable', 'integer', 'min:30', 'max:1825'],
+            'logo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            'hotel_gallery_files' => ['nullable', 'array', 'max:10'],
+            'hotel_gallery_files.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
         ]);
 
         if (! empty($validated['gstin'])) {
             $validated['gstin'] = strtoupper($validated['gstin']);
         }
 
+        $logoUrl = $this->replaceTenantMedia(
+            $request->file('logo_file'),
+            $tenant->logo_url,
+            "tenants/{$tenant->id}/branding",
+            'logo',
+            $request->boolean('remove_logo_file'),
+            $tenant->id,
+        );
+
+        $coverUrl = $this->replaceTenantMedia(
+            $request->file('cover_file'),
+            $tenant->cover_image_url,
+            "tenants/{$tenant->id}/branding",
+            'cover',
+            $request->boolean('remove_cover_file'),
+            $tenant->id,
+        );
+
+        $gallery = collect($tenant->hotel_gallery ?? []);
+        if ($request->has('retain_gallery') || $request->hasFile('hotel_gallery_files')) {
+            $retained = collect((array) $request->input('retain_gallery', []))->filter()->values();
+            $removed = $gallery->diff($retained);
+            $newPhotos = collect($request->file('hotel_gallery_files', []))
+                ->map(fn ($file) => $this->storeTenantMedia($file, "tenants/{$tenant->id}/gallery", 'gallery'));
+            $gallery = $retained->merge($newPhotos)->take(12)->values();
+
+            foreach ($removed as $oldUrl) {
+                app(\App\Services\MediaImageService::class)->deleteIfOwnedLocal((string) $oldUrl, $tenant->id);
+            }
+        }
+
+        unset($validated['logo_file'], $validated['cover_file'], $validated['hotel_gallery_files']);
+        $validated['logo_url'] = $logoUrl;
+        $validated['cover_image_url'] = $coverUrl;
+        $validated['hotel_gallery'] = $gallery->all();
         $validated['onboarding_completed_at'] = $tenant->onboarding_completed_at ?? now();
 
         $tenant->update($validated);
+        app(\App\Services\TenantCacheService::class)->invalidateTenant($tenant->id);
 
         AuditLog::record(
             action: 'tenant.setup_updated',

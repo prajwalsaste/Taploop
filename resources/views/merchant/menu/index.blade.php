@@ -10,11 +10,12 @@
     <div class="space-y-6 lg:col-span-4">
         <div class="tl-card p-5">
             <h2 class="text-sm font-bold text-stone-950">Add Menu Category</h2>
-            <form method="POST" action="{{ route('merchant.menu.categories.store') }}" class="mt-3 space-y-3">
+            <form method="POST" action="{{ route('merchant.menu.categories.store') }}" enctype="multipart/form-data" class="mt-3 space-y-3">
                 @csrf
                 <input name="name" type="text" required placeholder="e.g. Cold Brews & Matcha" class="tl-input text-sm">
                 <input name="description" type="text" placeholder="Optional short subtitle" class="tl-input text-xs">
                 <input name="sort_order" type="number" min="0" placeholder="Display order (e.g. 1)" class="tl-input text-xs">
+                <x-ui.media-uploader name="image_file" label="Category Photo (Optional)" profile="category" />
                 <button type="submit" class="tl-btn-dark w-full text-xs">Create Category</button>
             </form>
         </div>
@@ -57,17 +58,16 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold uppercase text-stone-500">Upload Product Image</label>
-                        <input name="image_file" type="file" accept="image/*" class="mt-1 block w-full text-xs text-stone-600 file:mr-2 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-2.5 file:py-1.5 file:font-semibold file:text-emerald-700">
+                        <x-ui.media-uploader name="image_file" label="Product Photo" profile="menu" hint="Auto-compressed under 200 KB for fast mobile menus" />
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold uppercase text-stone-500">Or Image URL</label>
-                        <input name="image_url" type="url" placeholder="https://..." class="mt-1 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs">
+                        <label class="tl-label">Size / Variant Prices (Optional)</label>
+                        <input name="variations_text" type="text" placeholder="Regular: 240 | Large: 310" class="tl-input mt-1 text-xs">
                     </div>
-                    <label class="flex items-center gap-2 text-xs font-semibold text-stone-700">
-                        <input type="checkbox" name="is_available" value="1" checked class="text-emerald-600"> Available for order
+                    <label class="flex items-center gap-2 text-xs font-semibold text-[#17221D]">
+                        <input type="checkbox" name="is_available" value="1" checked class="text-[#176B54]"> Available for order
                     </label>
-                    <button type="submit" class="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Add Menu Item</button>
+                    <button type="submit" class="tl-btn-primary w-full py-2.5 text-sm">Add Menu Item</button>
                 </form>
             @endif
         </div>
@@ -135,7 +135,7 @@
                             </div>
 
                             {{-- Inline Edit Form --}}
-                            <form x-show="editing" x-cloak method="POST" action="{{ route('merchant.menu.items.update', $item) }}" enctype="multipart/form-data" class="mt-4 grid gap-3 border-t border-stone-200 pt-3 sm:grid-cols-4">
+                            <form x-show="editing" x-cloak method="POST" action="{{ route('merchant.menu.items.update', $item) }}" enctype="multipart/form-data" class="mt-4 grid gap-3 border-t border-[#E4E9E5] pt-3 sm:grid-cols-4">
                                 @csrf
                                 @method('PUT')
                                 <input type="hidden" name="menu_category_id" value="{{ $category->id }}">
@@ -147,10 +147,15 @@
                                     <option value="vegan" @selected($item->diet_type === 'vegan')>Vegan</option>
                                 </select>
                                 <input name="description" type="text" value="{{ $item->description }}" placeholder="Description" class="tl-input text-xs sm:col-span-2">
+                                <input name="variations_text" type="text" value="{{ collect($item->variations ?? [])->map(fn ($v) => ($v['label'] ?? '') . ': ' . ($v['price_inr'] ?? ''))->implode(' | ') }}" placeholder="Regular: 190 | Large: 250" class="tl-input text-xs">
                                 <input name="sort_order" type="number" value="{{ $item->sort_order }}" class="tl-input text-xs">
-                                <input name="image_file" type="file" accept="image/*" class="text-[11px] text-stone-600 sm:col-span-3">
+                                <div class="sm:col-span-3">
+                                    <x-ui.media-uploader name="image_file" label="Update Product Photo" profile="menu" :initialUrl="$item->image_url" />
+                                </div>
                                 <input type="hidden" name="is_available" value="{{ $item->is_available ? '1' : '0' }}">
-                                <button type="submit" class="tl-btn-dark text-xs">Save Changes</button>
+                                <div class="flex items-end">
+                                    <button type="submit" class="tl-btn-primary w-full text-xs">Save Changes</button>
+                                </div>
                             </form>
                         </div>
                     @empty

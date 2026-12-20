@@ -24,19 +24,33 @@
         </div>
 
         <div class="tl-card p-5">
-            <h2 class="text-sm font-bold text-stone-950">Hotel Directory &amp; Timings</h2>
+            <h2 class="text-sm font-bold text-[#17221D]">Hotel Directory, Timings &amp; Local Guide</h2>
             <form method="POST" action="{{ route('merchant.hotel.config') }}" class="mt-3 space-y-3">
                 @csrf
                 @method('PUT')
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div><label class="tl-label">Check-In Time</label><input name="checkin_time" type="text" value="{{ $industry['checkin_time'] ?? '2:00 PM' }}" class="tl-input mt-1 text-xs"></div>
+                    <div><label class="tl-label">Check-Out Time</label><input name="checkout_time" type="text" value="{{ $industry['checkout_time'] ?? '' }}" required class="tl-input mt-1 text-xs"></div>
+                </div>
                 <div><label class="tl-label">Breakfast Timings</label><input name="breakfast_timings" type="text" value="{{ $industry['breakfast_timings'] ?? '' }}" required class="tl-input mt-1 text-xs"></div>
-                <div><label class="tl-label">Check-Out Information</label><input name="checkout_time" type="text" value="{{ $industry['checkout_time'] ?? '' }}" required class="tl-input mt-1 text-xs"></div>
-                <div><label class="tl-label">Reception Phone</label><input name="reception_phone" type="text" value="{{ $industry['reception_phone'] ?? '' }}" class="tl-input mt-1 text-xs"></div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div><label class="tl-label">Reception Phone</label><input name="reception_phone" type="text" value="{{ $industry['reception_phone'] ?? '' }}" class="tl-input mt-1 text-xs"></div>
+                    <div><label class="tl-label">Emergency Contact</label><input name="emergency_contact" type="text" value="{{ $industry['emergency_contact'] ?? '' }}" class="tl-input mt-1 text-xs"></div>
+                </div>
+                <div>
+                    <label class="tl-label">Facilities (One per line)</label>
+                    <textarea name="facilities_text" rows="2" class="tl-input mt-1 text-xs">{{ implode("\n", $industry['facilities'] ?? []) }}</textarea>
+                </div>
+                <div>
+                    <label class="tl-label">Local Recommendations (Name: Note)</label>
+                    <textarea name="local_recommendations_text" rows="2" class="tl-input mt-1 text-xs">{{ collect($industry['local_recommendations'] ?? [])->map(fn ($r) => ($r['name'] ?? '') . (!empty($r['note']) ? ': ' . $r['note'] : ''))->implode("\n") }}</textarea>
+                </div>
                 <div class="space-y-1.5 text-xs">
                     <label class="flex items-center gap-2"><input type="checkbox" name="housekeeping_enabled" value="1" @checked($industry['housekeeping_enabled'] ?? true)> Enable Housekeeping Requests</label>
                     <label class="flex items-center gap-2"><input type="checkbox" name="room_service_enabled" value="1" @checked($industry['room_service_enabled'] ?? true)> Enable Room Service Requests</label>
                     <label class="flex items-center gap-2"><input type="checkbox" name="maintenance_enabled" value="1" @checked($industry['maintenance_enabled'] ?? true)> Enable Maintenance Requests</label>
                 </div>
-                <button type="submit" class="tl-btn-dark w-full">Save Hotel Config</button>
+                <button type="submit" class="tl-btn-primary w-full">Save Hotel Config</button>
             </form>
         </div>
     </div>
@@ -66,6 +80,7 @@
                             @method('PATCH')
                             <select name="status" class="rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs">
                                 <option value="pending" @selected($req->status === 'pending')>Pending</option>
+                                <option value="accepted" @selected($req->status === 'accepted')>Accepted</option>
                                 <option value="in_progress" @selected($req->status === 'in_progress')>In Progress</option>
                                 <option value="completed" @selected($req->status === 'completed')>Completed</option>
                                 <option value="cancelled" @selected($req->status === 'cancelled')>Cancelled</option>

@@ -62,19 +62,19 @@
                         <th class="px-5 py-3.5 text-right">Action</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-[#E4E9E5]">
                     @foreach ($members as $member)
                         <tr>
                             <td class="px-5 py-4">
-                                <p class="font-bold text-slate-900">{{ $member->name }}</p>
-                                <p class="text-xs text-slate-500">{{ $member->email }}</p>
+                                <p class="font-bold text-[#17221D]">{{ $member->name }}</p>
+                                <p class="text-xs text-[#66736D]">{{ $member->email }}</p>
                             </td>
                             <td class="px-5 py-4">
-                                <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">{{ $member->role->label() }}</span>
+                                <span class="rounded-lg bg-[#F7F8F6] px-2.5 py-1 text-xs font-semibold text-[#17221D]">{{ $member->role->label() }}</span>
                             </td>
-                            <td class="px-5 py-4 text-xs text-slate-600">{{ $member->branch?->name ?? 'All Branches' }}</td>
+                            <td class="px-5 py-4 text-xs text-[#66736D]">{{ $member->branch?->name ?? 'All Branches' }}</td>
                             <td class="px-5 py-4">
-                                <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $member->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">
+                                <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $member->is_active ? 'bg-emerald-50 text-[#176B54]' : 'bg-rose-50 text-rose-700' }}">
                                     {{ $member->is_active ? 'Active' : 'Inactive' }}
                                 </span>
                             </td>
@@ -83,12 +83,12 @@
                                     <form method="POST" action="{{ route('merchant.team.toggle', $member) }}">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                                        <button type="submit" class="tl-btn-secondary py-1.5 text-xs">
                                             {{ $member->is_active ? 'Deactivate' : 'Activate' }}
                                         </button>
                                     </form>
                                 @else
-                                    <span class="text-xs text-slate-400">You</span>
+                                    <span class="text-xs text-[#66736D]">You</span>
                                 @endif
                             </td>
                         </tr>

@@ -46,7 +46,12 @@ class BranchController extends Controller
             'code' => ['nullable', 'string', 'max:16'],
             'address' => ['nullable', 'string', 'max:255'],
             'city' => ['nullable', 'string', 'max:100'],
+            'state' => ['nullable', 'string', 'max:100'],
+            'pin_code' => ['nullable', 'string', 'max:12'],
             'phone' => ['nullable', 'string', 'max:40'],
+            'opening_hours' => ['nullable', 'string', 'max:60'],
+            'closing_hours' => ['nullable', 'string', 'max:60'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
         ]);
 
         $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) ($validated['code'] ?? '')) ?: Str::slug(substr($validated['name'], 0, 6), ''));
@@ -58,13 +63,22 @@ class BranchController extends Controller
             $code .= random_int(10, 99);
         }
 
+        $imageUrl = $request->hasFile('image_file')
+            ? $this->storeTenantMedia($request->file('image_file'), "tenants/{$user->tenant_id}/branches", 'branch')
+            : null;
+
         $branch = Branch::create([
             'tenant_id' => $user->tenant_id,
             'name' => $validated['name'],
             'code' => $code,
             'address' => $validated['address'] ?? null,
             'city' => $validated['city'] ?? null,
+            'state' => $validated['state'] ?? null,
+            'pin_code' => $validated['pin_code'] ?? null,
             'phone' => $validated['phone'] ?? null,
+            'opening_hours' => $validated['opening_hours'] ?? null,
+            'closing_hours' => $validated['closing_hours'] ?? null,
+            'image_url' => $imageUrl,
             'is_active' => true,
         ]);
 
