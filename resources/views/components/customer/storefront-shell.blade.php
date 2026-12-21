@@ -255,61 +255,52 @@
         aria-modal="true"
         aria-label="Open {{ $tenant->name }} on TapLoop"
         @click.self="dismissOpeningCard()"
-        class="{{ $isPreview ? 'absolute inset-0 z-40' : 'fixed inset-0 z-50' }} flex items-end justify-center bg-black/45 px-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-6 backdrop-blur-[3px] sm:items-center sm:p-4"
+        class="{{ $isPreview ? 'absolute inset-0 z-40' : 'fixed inset-0 z-50' }} flex items-end justify-center bg-black/45 px-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-6 backdrop-blur-[2.5px] sm:items-center sm:p-4"
     >
         <div
             x-show="openingVisible"
             x-transition:leave="transition ease-in duration-150"
             x-transition:leave-start="opacity-100 translate-y-0"
             x-transition:leave-end="opacity-0 translate-y-4"
-            class="tl-sheet-enter relative w-full max-w-[396px] overflow-hidden rounded-[26px] bg-[#FDF6EE] shadow-[0_24px_56px_rgba(0,0,0,0.28)] ring-1 ring-black/[0.08]"
+            class="tl-sheet-enter relative w-full max-w-[396px] overflow-hidden rounded-[26px] bg-[#FFF8F3]"
         >
-            {{-- Rich Burnt-Orange & Coral Artwork Header --}}
-            <div
-                class="relative flex h-[206px] w-full items-center justify-center overflow-hidden sm:h-[218px]"
-                style="background: radial-gradient(circle at 28% 20%, #FF6B45 0%, #EA4A2B 52%, #D4341A 100%);"
-            >
-                <div class="pointer-events-none absolute -top-14 -right-10 h-44 w-44 rounded-full bg-white/[0.12] blur-xl"></div>
-                <div class="pointer-events-none absolute -bottom-12 -left-8 h-36 w-36 rounded-full bg-[#FFE2C6]/[0.14] blur-lg"></div>
-
+            {{-- Vibrant Red-Orange Top Surface with Centered TapLoop Gift Mark --}}
+            <div class="relative flex h-[230px] w-full items-center justify-center bg-[#FF380A] sm:h-[240px]">
                 <button
                     type="button"
                     @click="dismissOpeningCard()"
                     aria-label="Close opening card"
                     data-taploop-opening-close
-                    class="absolute top-3.5 right-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#171717] shadow-sm transition hover:bg-white active:scale-95"
+                    class="absolute top-3.5 right-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#FFF8F3]/85 text-[#171717] transition hover:bg-[#FFF8F3] active:scale-95"
                 >
                     <i data-lucide="x" class="h-4 w-4"></i>
                 </button>
 
-                {{-- Original White TapLoop Symbol (NFC Tap Arcs + Endless Horizontal Infinity Loop) --}}
-                <div class="relative flex h-[118px] w-[118px] items-center justify-center rounded-[30px] bg-white/[0.14] ring-1 ring-white/25 backdrop-blur-[1px]">
-                    <svg viewBox="0 0 120 120" class="h-[96px] w-[96px] drop-shadow-[0_4px_12px_rgba(120,24,6,0.22)]" fill="none" aria-hidden="true">
-                        <path d="M43 32A24 24 0 0 1 77 32" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-opacity="0.72"/>
-                        <path d="M50 40.5A14 14 0 0 1 70 40.5" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-opacity="0.92"/>
-                        <path d="M60 69C51.5 53 33 53 33 69C33 85 51.5 85 60 69C68.5 53 87 53 87 69C87 85 68.5 85 60 69Z" stroke="#FFFFFF" stroke-width="7.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </div>
+                {{-- Original White TapLoop Gift-Inspired Brand Mark (~40% card width) --}}
+                <svg viewBox="0 0 120 120" class="h-auto w-[40%] max-w-[164px]" fill="none" aria-hidden="true">
+                    {{-- Signature TapLoop Infinity Ribbon Bow --}}
+                    <path d="M60 22C52 9 33 10 33 22C33 34 52 35 60 22C68 9 87 10 87 22C87 34 68 35 60 22Z" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    {{-- Gift Box Lid Left & Right Segments --}}
+                    <path d="M21 39H53.5A2 2 0 0 1 55.5 41V54A2 2 0 0 1 53.5 56H17A4 4 0 0 1 13 52V47A8 8 0 0 1 21 39Z" fill="#FFFFFF"/>
+                    <path d="M66.5 39H99A8 8 0 0 1 107 47V52A4 4 0 0 1 103 56H66.5A2 2 0 0 1 64.5 54V41A2 2 0 0 1 66.5 39Z" fill="#FFFFFF"/>
+                    {{-- Gift Box Base Left & Right Segments --}}
+                    <path d="M21 64H53.5A2 2 0 0 1 55.5 66V106A2 2 0 0 1 53.5 108H33A14 14 0 0 1 19 94V66A2 2 0 0 1 21 64Z" fill="#FFFFFF"/>
+                    <path d="M66.5 64H99A2 2 0 0 1 101 66V94A14 14 0 0 1 87 108H66.5A2 2 0 0 1 64.5 106V66A2 2 0 0 1 66.5 64Z" fill="#FFFFFF"/>
+                </svg>
             </div>
 
-            {{-- Warm Ivory Info Area --}}
-            <div class="flex items-center justify-between gap-3 bg-[#FDF6EE] px-5 py-4.5">
+            {{-- Clean Warm-White Info Area --}}
+            <div class="flex items-center justify-between gap-4 bg-[#FFF8F3] px-5 py-4">
                 <div class="min-w-0 flex-1">
-                    <h2 class="text-[19px] font-bold leading-tight tracking-[-0.015em] text-[#171717]">TapLoop</h2>
-                    <p class="mt-0.5 text-[13px] font-medium leading-snug text-[#5A544E]">Make every visit rewarding.</p>
-                    <div class="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11.5px] font-semibold text-[#171717] shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.06]">
-                        @if ($tenant->logo_url)
-                            <img src="{{ $tenant->logo_url }}" alt="{{ $tenant->name }}" class="h-3.5 w-3.5 shrink-0 rounded-full object-cover">
-                        @endif
-                        <span class="truncate">{{ $tenant->name }}{{ $locationLabel ? ' · ' . $locationLabel : '' }}</span>
-                    </div>
+                    <h2 class="text-[20px] font-medium leading-tight tracking-[-0.015em] text-[#111111]">TapLoop</h2>
+                    <p class="mt-0.5 text-[14px] font-normal leading-snug text-[#5C5652]">Your visit, made easier.</p>
                 </div>
 
                 <button
                     type="button"
                     @click="dismissOpeningCard()"
                     data-taploop-opening-open
-                    class="inline-flex h-[42px] shrink-0 items-center justify-center rounded-full bg-[#EA4A2B] px-6 text-[15px] font-semibold text-white shadow-[0_6px_16px_rgba(234,74,43,0.3)] transition hover:bg-[#D9381E] active:scale-[0.96]"
+                    class="inline-flex h-[38px] shrink-0 items-center justify-center rounded-full bg-[#0866FF] px-[22px] text-[15px] font-semibold text-white transition hover:bg-[#0657D9] active:scale-[0.97]"
                 >
                     Open
                 </button>

@@ -364,7 +364,9 @@ class TapLoopMediaAndResilienceTest extends TestCase
         foreach ([route('public.business', ['slug' => 'colaba-roast-house', 'track' => '0']), route('public.tag', ['token' => $tag->token])] as $url) {
             $this->get($url)
                 ->assertOk()
-                ->assertSee('Make every visit rewarding.')
+                ->assertSee('Your visit, made easier.')
+                ->assertSee('#FF380A', false)
+                ->assertSee('#0866FF', false)
                 ->assertSee('Colaba Roast House')
                 ->assertSee('data-taploop-opening-open', false)
                 ->assertSee('data-taploop-opening-close', false)
