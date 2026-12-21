@@ -205,18 +205,18 @@
             }
         }
     }"
-    class="rounded-[16px] border border-[#E8E1D8] bg-[#FFFDF9] p-4"
+    class="rounded-[16px] border border-black/[0.06] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
 >
     {{-- Mode Switcher --}}
-    <div class="grid {{ $showRecovery ? 'grid-cols-3' : 'grid-cols-2' }} gap-1 rounded-[10px] bg-[#F8F5EF] p-1 text-[12px] font-semibold">
-        <button type="button" @click="mode = 'register'; errorMsg = ''" :class="mode === 'register' ? 'bg-[#FFFDF9] text-[#292420] shadow-2xs' : 'text-[#786E65]'" class="rounded-[8px] py-1.5 transition">
+    <div class="grid {{ $showRecovery ? 'grid-cols-3' : 'grid-cols-2' }} gap-1 rounded-[11px] bg-[#F5F4F0] p-1 text-[12px] font-semibold">
+        <button type="button" @click="mode = 'register'; errorMsg = ''" :class="mode === 'register' ? 'bg-white text-[#171717] shadow-2xs' : 'text-[#666B66]'" class="rounded-[8px] py-1.5 transition">
             New Member
         </button>
-        <button type="button" @click="mode = 'login'; errorMsg = ''" :class="mode === 'login' ? 'bg-[#FFFDF9] text-[#292420] shadow-2xs' : 'text-[#786E65]'" class="rounded-[8px] py-1.5 transition">
+        <button type="button" @click="mode = 'login'; errorMsg = ''" :class="mode === 'login' ? 'bg-white text-[#171717] shadow-2xs' : 'text-[#666B66]'" class="rounded-[8px] py-1.5 transition">
             Existing Member
         </button>
         @if ($showRecovery)
-            <button type="button" @click="mode = 'recovery'; errorMsg = ''" :class="mode === 'recovery' ? 'bg-[#FFFDF9] text-[#292420] shadow-2xs' : 'text-[#786E65]'" class="rounded-[8px] py-1.5 transition">
+            <button type="button" @click="mode = 'recovery'; errorMsg = ''" :class="mode === 'recovery' ? 'bg-white text-[#171717] shadow-2xs' : 'text-[#666B66]'" class="rounded-[8px] py-1.5 transition">
                 Recover Card
             </button>
         @endif
@@ -263,9 +263,9 @@
             type="button"
             @click="requestOtp(false)"
             :disabled="sending"
-            class="tl-btn-primary w-full py-3 text-[13px]"
+            class="flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#171717] px-4 text-[14px] font-semibold text-white transition active:scale-[0.985] hover:bg-[#2a2a2a] disabled:opacity-50"
         >
-            <span x-text="sending ? 'Requesting Verification Code...' : 'Continue'"></span>
+            <span x-text="sending ? 'Sending OTP...' : 'Send OTP'"></span>
             <i x-show="!sending" data-lucide="arrow-right" class="h-4 w-4"></i>
         </button>
     </div>
@@ -359,7 +359,7 @@
         <button
             type="submit"
             :disabled="verifying"
-            class="tl-btn-primary w-full py-3 text-[13px]"
+            class="flex h-12 w-full items-center justify-center rounded-[12px] bg-[#171717] px-4 text-[14px] font-semibold text-white transition active:scale-[0.985] hover:bg-[#2a2a2a] disabled:opacity-50"
         >
             <span x-text="verifying ? 'Verifying Code...' : (mode === 'register' ? 'Verify & Create Membership' : 'Verify & Open Card')"></span>
         </button>

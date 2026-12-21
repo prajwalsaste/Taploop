@@ -6,7 +6,7 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-sans: 'Inter', 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
     --font-serif-editorial: 'Playfair Display', Georgia, 'Times New Roman', serif;
     --font-serif-classic: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -56,6 +56,15 @@
 .tl-dvh-shell {
     min-height: 100vh;
     min-height: 100dvh;
+}
+
+.tl-no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.tl-no-scrollbar::-webkit-scrollbar {
+    display: none;
 }
 
 .tl-safe-top {
@@ -130,8 +139,8 @@
 }
 
 @keyframes tlSheetUp {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translate3d(0, 26px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes tlFadeSlide {

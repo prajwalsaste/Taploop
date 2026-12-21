@@ -9,6 +9,7 @@ use App\Models\HotelStay;
 use App\Models\LoyaltyProgram;
 use App\Models\MenuCategory;
 use App\Models\MenuItem;
+use App\Models\QrCode;
 use App\Models\SubscriptionPlan;
 use App\Models\Tenant;
 use App\Models\TenantSubscription;
@@ -335,6 +336,40 @@ class TapLoopMediaAndResilienceTest extends TestCase
             $this->get(route('public.business', ['slug' => 'signature-bistro', 'track' => '0']))
                 ->assertOk()
                 ->assertSee('data-theme="' . $preset . '"', false);
+        }
+    }
+
+    public function test_customer_storefront_and_qr_tag_render_taploop_opening_card_with_venue_name(): void
+    {
+        $tenant = Tenant::create([
+            'name' => 'Colaba Roast House',
+            'slug' => 'colaba-roast-house',
+            'category' => 'cafe',
+            'status' => 'active',
+            'is_approved' => true,
+            'is_published' => true,
+        ]);
+
+        $branch = Branch::create(['tenant_id' => $tenant->id, 'name' => 'Apollo Counter', 'code' => 'APL']);
+        $tag = QrCode::create([
+            'tenant_id' => $tenant->id,
+            'branch_id' => $branch->id,
+            'label' => 'Table 01 NFC',
+            'location_label' => 'Table 01',
+            'tag_type' => 'nfc',
+            'token' => 'TLOPEN01ABC',
+            'is_active' => true,
+        ]);
+
+        foreach ([route('public.business', ['slug' => 'colaba-roast-house', 'track' => '0']), route('public.tag', ['token' => $tag->token])] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('Make every visit rewarding.')
+                ->assertSee('Colaba Roast House')
+                ->assertSee('data-taploop-opening-open', false)
+                ->assertSee('data-taploop-opening-close', false)
+                ->assertSee('Earn Rewards')
+                ->assertSee('View Menu');
         }
     }
 }

@@ -14,8 +14,8 @@
 @endphp
 
 @section('title', $tenant->name . ' — TapLoop')
-@section('theme_color', $palette['primary'] ?? '#292420')
-@section('body_class', 'min-h-full bg-[#F8F5EF] text-[#292420] tl-pwa-mobile tl-mobile-keyboard-target')
+@section('theme_color', $palette['primary'] ?? '#123C32')
+@section('body_class', 'min-h-full bg-[#F5F4F0] text-[#171717] tl-pwa-mobile tl-mobile-keyboard-target')
 
 @section('pwa_head')
     <meta name="taploop-pwa" content="1">
@@ -27,8 +27,8 @@
 @endsection
 
 @section('body')
-<div class="tl-dvh-shell bg-[#EDE7DD]/55 md:py-8">
-    <div class="tl-dvh-shell mx-auto w-full max-w-[440px] overflow-x-clip bg-[#F8F5EF] md:min-h-0 md:overflow-hidden md:rounded-[22px] md:border md:border-[#E8E1D8] md:shadow-sm">
+<div class="tl-dvh-shell bg-[#ECEAE4] md:py-6">
+    <div class="tl-dvh-shell mx-auto w-full max-w-[430px] overflow-x-clip bg-[#F5F4F0] md:min-h-0 md:overflow-hidden md:rounded-[24px] md:border md:border-black/[0.08] md:shadow-lg">
         <x-customer.storefront-shell
             :tenant="$tenant"
             :branch="$branch"

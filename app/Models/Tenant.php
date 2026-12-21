@@ -445,8 +445,8 @@ class Tenant extends Model
             'show_feedback' => true,
             'show_socials' => true,
             'section_order' => $this->isHotel()
-                ? ['hotel_services', 'menu', 'wifi', 'offers', 'reviews', 'feedback', 'loyalty', 'socials']
-                : ['loyalty', 'offers', 'menu', 'wifi', 'reviews', 'feedback', 'socials'],
+                ? ['hotel_services', 'wifi', 'menu', 'reception', 'feedback', 'reviews', 'loyalty', 'offers', 'socials']
+                : ['loyalty', 'menu', 'wifi', 'feedback', 'reviews', 'hotel_services', 'offers', 'socials'],
         ];
 
         $raw = $preferDraft && is_array($this->draft_experience_config)
@@ -456,7 +456,7 @@ class Tenant extends Model
         $config = array_merge($defaults, $raw);
         $config['theme_preset'] = self::resolveThemeKey($config['theme_preset'] ?? $defaultPreset);
 
-        $allowed = ['hotel_services', 'loyalty', 'offers', 'menu', 'wifi', 'reviews', 'feedback', 'socials'];
+        $allowed = ['hotel_services', 'loyalty', 'offers', 'menu', 'wifi', 'reception', 'reviews', 'feedback', 'socials'];
         $order = array_values(array_intersect($config['section_order'] ?? $allowed, $allowed));
         foreach ($allowed as $key) {
             if (! in_array($key, $order, true)) {
