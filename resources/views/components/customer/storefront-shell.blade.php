@@ -255,45 +255,57 @@
         aria-modal="true"
         aria-label="Open {{ $tenant->name }} on TapLoop"
         @click.self="dismissOpeningCard()"
-        class="{{ $isPreview ? 'absolute inset-0 z-40' : 'fixed inset-0 z-50' }} flex items-end justify-center bg-black/45 px-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-6 backdrop-blur-[2.5px] sm:items-center sm:p-4"
+        class="{{ $isPreview ? 'absolute inset-0 z-40' : 'fixed inset-0 z-50' }} flex items-end justify-center bg-black/38 px-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-6 backdrop-blur-[1.5px] sm:items-center sm:p-4"
     >
         <div
             x-show="openingVisible"
             x-transition:leave="transition ease-in duration-150"
             x-transition:leave-start="opacity-100 translate-y-0"
             x-transition:leave-end="opacity-0 translate-y-4"
-            class="tl-sheet-enter relative w-full max-w-[396px] overflow-hidden rounded-[26px] bg-[#FFF8F3]"
+            class="tl-sheet-enter relative w-full max-w-[396px] overflow-hidden rounded-[34px] shadow-[0_18px_42px_rgba(24,10,4,0.22)]"
         >
-            {{-- Vibrant Red-Orange Top Surface with Centered TapLoop Gift Mark --}}
-            <div class="relative flex h-[230px] w-full items-center justify-center bg-[#FF380A] sm:h-[240px]">
+            {{-- Warm Rich Red-Orange Layered Gradient Header --}}
+            <div
+                class="relative flex h-[234px] w-full items-center justify-center sm:h-[244px]"
+                style="background: radial-gradient(circle at 26% 18%, rgba(255, 138, 76, 0.34) 0%, rgba(255, 138, 76, 0) 54%), radial-gradient(circle at 82% 78%, rgba(255, 92, 46, 0.22) 0%, rgba(255, 92, 46, 0) 52%), linear-gradient(180deg, #FF4808 0%, #FF3005 52%, #ED1908 100%);"
+            >
                 <button
                     type="button"
                     @click="dismissOpeningCard()"
                     aria-label="Close opening card"
                     data-taploop-opening-close
-                    class="absolute top-3.5 right-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#FFF8F3]/85 text-[#171717] transition hover:bg-[#FFF8F3] active:scale-95"
+                    class="absolute top-4 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE2D2]/85 text-[#171210] transition hover:bg-[#FFE2D2] active:scale-95"
                 >
                     <i data-lucide="x" class="h-4 w-4"></i>
                 </button>
 
-                {{-- Original White TapLoop Gift-Inspired Brand Mark (~40% card width) --}}
-                <svg viewBox="0 0 120 120" class="h-auto w-[40%] max-w-[164px]" fill="none" aria-hidden="true">
-                    {{-- Signature TapLoop Infinity Ribbon Bow --}}
-                    <path d="M60 22C52 9 33 10 33 22C33 34 52 35 60 22C68 9 87 10 87 22C87 34 68 35 60 22Z" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    {{-- Gift Box Lid Left & Right Segments --}}
-                    <path d="M21 39H53.5A2 2 0 0 1 55.5 41V54A2 2 0 0 1 53.5 56H17A4 4 0 0 1 13 52V47A8 8 0 0 1 21 39Z" fill="#FFFFFF"/>
-                    <path d="M66.5 39H99A8 8 0 0 1 107 47V52A4 4 0 0 1 103 56H66.5A2 2 0 0 1 64.5 54V41A2 2 0 0 1 66.5 39Z" fill="#FFFFFF"/>
-                    {{-- Gift Box Base Left & Right Segments --}}
-                    <path d="M21 64H53.5A2 2 0 0 1 55.5 66V106A2 2 0 0 1 53.5 108H33A14 14 0 0 1 19 94V66A2 2 0 0 1 21 64Z" fill="#FFFFFF"/>
-                    <path d="M66.5 64H99A2 2 0 0 1 101 66V94A14 14 0 0 1 87 108H66.5A2 2 0 0 1 64.5 106V66A2 2 0 0 1 66.5 64Z" fill="#FFFFFF"/>
+                {{-- Original White TapLoop Heart-Gift Brand Mark (~40% card width) --}}
+                <svg viewBox="0 0 120 112" class="relative h-auto w-[40%] max-w-[162px]" fill="none" aria-hidden="true">
+                    <defs>
+                        <mask id="tl-heart-gift-mask-{{ $tenant->id }}">
+                            <rect width="120" height="112" fill="black"/>
+                            {{-- Sculpted Symmetrical Heart Outer Silhouette --}}
+                            <path d="M60 28 C53 15, 44 11, 35 11 C20 11, 11 22, 11 39 C11 63, 38 82, 57 99.5 Q60 102.2 63 99.5 C82 82, 109 63, 109 39 C109 22, 100 11, 85 11 C76 11, 67 15, 60 28 Z" fill="white"/>
+                            {{-- Horizontal Softly Curved Gift Wrap Cutout --}}
+                            <path d="M4 50 Q60 56 116 50" stroke="black" stroke-width="6" stroke-linecap="round"/>
+                            {{-- Vertical Center Gift Ribbon Cutout --}}
+                            <path d="M60 25 L60 106" stroke="black" stroke-width="6" stroke-linecap="round"/>
+                            {{-- Signature TapLoop Infinity-Loop Bow Cutout Inside Upper Lobes --}}
+                            <path d="M60 52 C51 31, 32 32, 34 44 C36 51, 52 51, 60 52 C68 51, 84 51, 86 44 C88 32, 69 31, 60 52 Z" stroke="black" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        </mask>
+                    </defs>
+                    <rect width="120" height="112" fill="#FFFFFF" mask="url(#tl-heart-gift-mask-{{ $tenant->id }})"/>
                 </svg>
             </div>
 
-            {{-- Clean Warm-White Info Area --}}
-            <div class="flex items-center justify-between gap-4 bg-[#FFF8F3] px-5 py-4">
+            {{-- Warm Peach Gradient Lower Section --}}
+            <div
+                class="flex items-center justify-between gap-4 px-5 py-4"
+                style="background: linear-gradient(180deg, #FFD0B8 0%, #FFE2D2 100%);"
+            >
                 <div class="min-w-0 flex-1">
-                    <h2 class="text-[20px] font-medium leading-tight tracking-[-0.015em] text-[#111111]">TapLoop</h2>
-                    <p class="mt-0.5 text-[14px] font-normal leading-snug text-[#5C5652]">Your visit, made easier.</p>
+                    <h2 class="text-[21px] font-medium leading-tight tracking-[-0.015em] text-[#171210]">TapLoop</h2>
+                    <p class="mt-0.5 text-[14px] font-normal leading-snug text-[#4A3B33]">Your visit, made easier.</p>
                 </div>
 
                 <button
