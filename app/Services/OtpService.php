@@ -2,128 +2,150 @@
 
 namespace App\Services;
 
-use App\Contracts\OtpProviderInterface;
 use App\Exceptions\OtpException;
+use App\Mail\CustomerOtpMail;
 use App\Models\AuditLog;
 use App\Models\OtpCode;
-use App\Services\Otp\DevLogOtpProvider;
-use App\Services\Otp\DevOtpProvider;
-use App\Services\Otp\Msg91OtpProvider;
-use App\Services\Otp\SmsOtpProvider;
-use App\Services\Otp\WhatsAppOtpProvider;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use RuntimeException;
+use Throwable;
 
 class OtpService
 {
-    public function resolveProvider(): OtpProviderInterface
+    public function normalizeEmail(string $email): string
     {
-        $configured = strtolower((string) config('taploop.otp.provider', 'dev'));
+        return strtolower(trim($email));
+    }
 
-        return match ($configured) {
-            'msg91' => new Msg91OtpProvider,
-            'whatsapp' => new WhatsAppOtpProvider,
-            'sms' => new SmsOtpProvider,
-            'dev' => $this->resolveDevProvider(DevOtpProvider::class),
-            'log_dev' => $this->resolveDevProvider(DevLogOtpProvider::class),
-            default => throw new RuntimeException("Unsupported OTP provider '{$configured}'."),
-        };
+    public function isValidEmail(string $normalizedEmail): bool
+    {
+        return $normalizedEmail !== '' && filter_var($normalizedEmail, FILTER_VALIDATE_EMAIL) !== false;
+    }
+
+    public function maskEmail(string $normalizedEmail): string
+    {
+        if (! str_contains($normalizedEmail, '@')) {
+            return $normalizedEmail;
+        }
+
+        [$local, $domain] = explode('@', $normalizedEmail, 2);
+        $len = strlen($local);
+        if ($len <= 2) {
+            $maskedLocal = substr($local, 0, 1) . '•';
+        } else {
+            $maskedLocal = substr($local, 0, 2) . str_repeat('•', min(5, max(2, $len - 3))) . substr($local, -1);
+        }
+
+        return $maskedLocal . '@' . $domain;
     }
 
     /**
-     * @param  class-string<OtpProviderInterface>  $class
+     * Resolve transactional email delivery driver.
+     * Prefers HTTPS API (Resend / configured webhook) on cloud hosts, falling back to Laravel SMTP.
      */
-    private function resolveDevProvider(string $class): OtpProviderInterface
+    public function resolveTransport(): string
     {
-        if (app()->isProduction() || ! app()->environment(['local', 'testing'])) {
-            throw new RuntimeException('No production SMS/WhatsApp OTP provider is configured.');
-        }
+        $configured = strtolower(trim((string) config('taploop.otp.transport', 'auto')));
+        $hasResend = ! empty(config('taploop.otp.resend.api_key'));
+        $hasHttpsApi = ! empty(config('taploop.otp.https_api.url')) && ! empty(config('taploop.otp.https_api.api_key'));
+        $mailer = strtolower((string) config('mail.default', 'log'));
+        $hasRealMailer = in_array($mailer, ['smtp', 'ses', 'postmark', 'resend', 'failover', 'roundrobin'], true);
 
-        return new $class;
-    }
-
-    public function normalizePhone(string $phone): string
-    {
-        $cleaned = preg_replace('/[^\d+]/', '', trim($phone)) ?? '';
-        if ($cleaned === '') {
-            return '';
-        }
-
-        if (! str_starts_with($cleaned, '+')) {
-            if (strlen($cleaned) === 11 && str_starts_with($cleaned, '0')) {
-                $cleaned = '+91' . substr($cleaned, 1);
-            } elseif (strlen($cleaned) === 10) {
-                $cleaned = '+91' . $cleaned;
-            } elseif (strlen($cleaned) === 12 && str_starts_with($cleaned, '91')) {
-                $cleaned = '+' . $cleaned;
-            } else {
-                $cleaned = '+' . $cleaned;
+        if ($configured === 'resend') {
+            if (! $hasResend && ! $hasRealMailer) {
+                throw new RuntimeException('Resend email API key (RESEND_API_KEY) is not configured.');
             }
+
+            return $hasResend ? 'resend_http' : 'mail:' . $mailer;
         }
 
-        return $cleaned;
-    }
+        if ($configured === 'https') {
+            if (! $hasHttpsApi) {
+                throw new RuntimeException('HTTPS email API credentials are not configured.');
+            }
 
-    public function isValidPhone(string $normalizedPhone): bool
-    {
-        if (str_starts_with($normalizedPhone, '+91')) {
-            return (bool) preg_match('/^\+91[6-9]\d{9}$/', $normalizedPhone);
+            return 'https_api';
         }
 
-        return (bool) preg_match('/^\+[1-9]\d{7,14}$/', $normalizedPhone);
-    }
+        if ($configured === 'smtp') {
+            if ($mailer !== 'smtp' && ! app()->environment(['local', 'testing'])) {
+                throw new RuntimeException('SMTP mail transport is not active.');
+            }
 
-    public function maskPhone(string $normalizedPhone): string
-    {
-        $len = strlen($normalizedPhone);
-        if ($len <= 6) {
-            return $normalizedPhone;
+            return 'mail:smtp';
         }
 
-        $prefix = str_starts_with($normalizedPhone, '+91') ? '+91 ' : substr($normalizedPhone, 0, 3) . ' ';
+        if ($configured === 'dev') {
+            if (app()->isProduction() || ! app()->environment(['local', 'testing'])) {
+                throw new RuntimeException('Development OTP mode is disabled in production.');
+            }
 
-        return $prefix . str_repeat('•', max(4, $len - 7)) . substr($normalizedPhone, -4);
+            return 'dev';
+        }
+
+        // Auto transport resolution: HTTPS API first (Railway-friendly), then real SMTP/mailers, then local/testing dev
+        if ($hasResend) {
+            return 'resend_http';
+        }
+        if ($hasHttpsApi) {
+            return 'https_api';
+        }
+        if ($hasRealMailer) {
+            return 'mail:' . $mailer;
+        }
+
+        if (app()->environment(['local', 'testing']) && ! app()->isProduction()) {
+            return $mailer === 'array' ? 'mail:array' : 'dev';
+        }
+
+        throw new RuntimeException('Transactional email OTP delivery is not configured. Set RESEND_API_KEY or MAIL_MAILER=smtp.');
     }
 
     /**
-     * @return array{ok: bool, message: string, masked_phone: string, dev_code?: string, expires_in: int, cooldown: int, provider: string}
+     * Issue a single-use 6-digit hashed email OTP with 60s resend cooldown and rate limits.
+     *
+     * @return array{ok: bool, message: string, masked_email: string, dev_code?: string, expires_in: int, cooldown: int, provider: string}
      */
     public function issue(
-        string $rawPhone,
+        string $rawEmail,
         string $purpose = 'login',
         ?string $ip = null,
         ?int $tenantId = null,
-        bool $isResend = false
+        bool $isResend = false,
+        ?string $venueName = null
     ): array {
-        $phone = $this->normalizePhone($rawPhone);
-        if (! $this->isValidPhone($phone)) {
+        $email = $this->normalizeEmail($rawEmail);
+        if (! $this->isValidEmail($email)) {
             throw new OtpException(
-                'Please enter a valid 10-digit Indian mobile number (+91) or international number.',
-                'invalid_phone',
+                'Please enter a valid email address.',
+                'invalid_email',
                 422
             );
         }
 
         $cooldownSeconds = max(15, (int) config('taploop.otp.resend_cooldown_seconds', 60));
-        $cooldownKey = 'otp-cooldown:' . sha1($phone);
+        $cooldownKey = 'otp-email-cooldown:' . sha1($email);
         if (RateLimiter::tooManyAttempts($cooldownKey, 1)) {
             $wait = RateLimiter::availableIn($cooldownKey);
             throw new OtpException(
-                "Please wait {$wait} seconds before requesting another OTP.",
+                "Please wait {$wait} seconds before requesting another code.",
                 'cooldown',
                 429,
                 $wait
             );
         }
 
-        $dailyPhoneLimit = max(3, (int) config('taploop.otp.daily_phone_limit', 8));
-        $dailyPhoneKey = 'otp-daily-phone:' . sha1($phone);
-        if (RateLimiter::tooManyAttempts($dailyPhoneKey, $dailyPhoneLimit)) {
-            $wait = RateLimiter::availableIn($dailyPhoneKey);
-            $this->logAbuse('otp.phone_daily_limit', $phone, $ip, $tenantId);
+        $dailyEmailLimit = max(3, (int) config('taploop.otp.daily_email_limit', 8));
+        $dailyEmailKey = 'otp-email-daily:' . sha1($email);
+        if (RateLimiter::tooManyAttempts($dailyEmailKey, $dailyEmailLimit)) {
+            $wait = RateLimiter::availableIn($dailyEmailKey);
+            $this->logAbuse('otp.email_daily_limit', $email, $ip, $tenantId);
             throw new OtpException(
-                'Daily OTP limit reached for this mobile number. Try again later.',
+                'Daily verification limit reached for this email address. Try again later.',
                 'daily_limit',
                 429,
                 $wait
@@ -134,7 +156,7 @@ class OtpService
         $ipKey = 'otp-ip-hourly:' . sha1((string) ($ip ?? 'cli'));
         if (RateLimiter::tooManyAttempts($ipKey, $ipHourlyLimit)) {
             $wait = RateLimiter::availableIn($ipKey);
-            $this->logAbuse('otp.ip_hourly_limit', $phone, $ip, $tenantId);
+            $this->logAbuse('otp.ip_hourly_limit', $email, $ip, $tenantId);
             throw new OtpException(
                 'Too many verification requests from your network. Please try again shortly.',
                 'ip_rate_limit',
@@ -148,9 +170,9 @@ class OtpService
             $tenantKey = 'otp-tenant-daily:' . $tenantId;
             if (RateLimiter::tooManyAttempts($tenantKey, $tenantLimit)) {
                 $wait = RateLimiter::availableIn($tenantKey);
-                $this->logAbuse('otp.tenant_daily_limit', $phone, $ip, $tenantId);
+                $this->logAbuse('otp.tenant_daily_limit', $email, $ip, $tenantId);
                 throw new OtpException(
-                    'Daily SMS verification quota reached for this business. Contact business support.',
+                    'Daily email verification quota reached for this business. Contact business support.',
                     'tenant_limit',
                     429,
                     $wait
@@ -159,81 +181,65 @@ class OtpService
             RateLimiter::hit($tenantKey, 86400);
         }
 
-        RateLimiter::hit($dailyPhoneKey, 86400);
+        RateLimiter::hit($dailyEmailKey, 86400);
         RateLimiter::hit($ipKey, 3600);
 
-        $provider = $this->resolveProvider();
+        $transport = $this->resolveTransport();
         $ttl = max(1, (int) config('taploop.otp.ttl_minutes', 5));
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
-        $activeUnverified = $isResend
-            ? OtpCode::where('phone', $phone)
-                ->where('purpose', $purpose)
-                ->whereNull('verified_at')
-                ->where('expires_at', '>', now())
-                ->latest()
-                ->first()
-            : null;
+        // Invalidate previous unverified codes so only the newest OTP is valid
+        OtpCode::where('email', $email)
+            ->where('purpose', $purpose)
+            ->whereNull('verified_at')
+            ->delete();
 
-        if ($isResend && $activeUnverified && $provider instanceof Msg91OtpProvider) {
-            $sent = $provider->retryOtp($phone, $code);
-            if (! $sent) {
-                throw new OtpException('SMS gateway could not resend the verification code.', 'provider_error', 502);
+        $record = OtpCode::create([
+            'tenant_id' => $tenantId,
+            'phone' => null,
+            'email' => $email,
+            'purpose' => $purpose,
+            'channel' => 'email',
+            'code_hash' => Hash::make($code),
+            'provider' => $transport,
+            'attempts' => 0,
+            'resend_count' => $isResend ? 1 : 0,
+            'last_sent_at' => now(),
+            'expires_at' => now()->addMinutes($ttl),
+            'ip_address' => $ip,
+        ]);
+
+        try {
+            $this->dispatchEmail($transport, $email, $code, $ttl, $venueName);
+        } catch (Throwable $e) {
+            $record->delete();
+            if ($e instanceof OtpException) {
+                throw $e;
             }
-            $activeUnverified->increment('resend_count');
-            $activeUnverified->update(['last_sent_at' => now()]);
-        } else {
-            OtpCode::where('phone', $phone)
-                ->where('purpose', $purpose)
-                ->whereNull('verified_at')
-                ->delete();
-
-            $record = OtpCode::create([
-                'tenant_id' => $tenantId,
-                'phone' => $phone,
-                'purpose' => $purpose,
-                'code_hash' => Hash::make($code),
-                'provider' => $provider->providerName(),
-                'attempts' => 0,
-                'resend_count' => $isResend ? 1 : 0,
-                'last_sent_at' => now(),
-                'expires_at' => now()->addMinutes($ttl),
-                'ip_address' => $ip,
-            ]);
-
-            try {
-                $sent = $provider->sendOtp($phone, $code);
-                if (! $sent) {
-                    $record->delete();
-                    throw new OtpException('SMS gateway rejected the verification request.', 'provider_error', 502);
-                }
-            } catch (RuntimeException $e) {
-                $record->delete();
-                if ($e instanceof OtpException) {
-                    throw $e;
-                }
-                throw new OtpException($e->getMessage(), 'provider_error', 502);
+            if ($e instanceof RuntimeException) {
+                throw $e;
             }
+            throw new OtpException('Unable to deliver verification email. Check mail provider configuration.', 'provider_error', 502);
         }
 
         RateLimiter::hit($cooldownKey, $cooldownSeconds);
 
-        $masked = $this->maskPhone($phone);
-        $isDevProvider = in_array($provider->providerName(), ['dev', 'log_dev'], true);
+        $masked = $this->maskEmail($email);
+        $isDev = $transport === 'dev';
 
         $payload = [
             'ok' => true,
-            'message' => $isDevProvider
-                ? "Local dev verification code generated for {$masked}."
-                : "Verification code requested via SMS for {$masked}. Enter the 6-digit code when it arrives.",
-            'masked_phone' => $masked,
+            'message' => $isDev
+                ? "Local dev OTP generated for {$masked}."
+                : "Verification code sent to {$masked}. Check your inbox and spam folder.",
+            'masked_email' => $masked,
             'expires_in' => $ttl * 60,
             'cooldown' => $cooldownSeconds,
-            'provider' => $provider->providerName(),
+            'provider' => $transport,
         ];
 
-        // Strictly restricted to non-production local/testing when explicitly enabled
-        if (! app()->isProduction() && app()->environment(['local', 'testing']) && config('taploop.otp.dev_expose_code') && $isDevProvider) {
+        // Strictly limited to local/testing when explicitly enabled; never exposed in production or logs
+        if (! app()->isProduction() && app()->environment(['local', 'testing']) && config('taploop.otp.dev_expose_code') && in_array($transport, ['dev', 'mail:array'], true)) {
             $payload['dev_code'] = $code;
         }
 
@@ -241,112 +247,169 @@ class OtpService
     }
 
     /**
+     * Verify a 6-digit single-use email OTP securely with attempt caps and expiry check.
+     *
      * @return array{ok: bool, reason: string, message: string, remaining_attempts?: int}
      */
-    public function verifyWithResult(string $rawPhone, string $code, string $purpose = 'login'): array
+    public function verifyWithResult(string $rawEmail, string $code, string $purpose = 'login'): array
     {
-        $phone = $this->normalizePhone($rawPhone);
-        $rateKey = 'otp-verify:' . sha1($phone);
+        $email = $this->normalizeEmail($rawEmail);
+        $rateKey = 'otp-email-verify:' . sha1($email);
         if (RateLimiter::tooManyAttempts($rateKey, 10)) {
             $wait = RateLimiter::availableIn($rateKey);
             throw new OtpException(
-                "Too many invalid OTP attempts. Wait {$wait} seconds and request a new code.",
+                "Too many invalid attempts. Wait {$wait} seconds and request a new code.",
                 'verify_locked',
                 429,
                 $wait
             );
         }
 
-        $record = OtpCode::where('phone', $phone)
-            ->where('purpose', $purpose)
-            ->whereNull('verified_at')
-            ->latest()
-            ->first();
+        return DB::transaction(function () use ($email, $code, $purpose, $rateKey): array {
+            $record = OtpCode::where('email', $email)
+                ->where('purpose', $purpose)
+                ->whereNull('verified_at')
+                ->latest()
+                ->lockForUpdate()
+                ->first();
 
-        if (! $record) {
-            RateLimiter::hit($rateKey, 300);
+            if (! $record) {
+                RateLimiter::hit($rateKey, 600);
+
+                return [
+                    'ok' => false,
+                    'reason' => 'not_found',
+                    'message' => 'Invalid or already used verification code. Please request a fresh OTP.',
+                ];
+            }
+
+            if ($record->expires_at->isPast()) {
+                RateLimiter::hit($rateKey, 600);
+
+                return [
+                    'ok' => false,
+                    'reason' => 'expired',
+                    'message' => 'This verification code has expired. Tap Resend Code for a new OTP.',
+                ];
+            }
+
+            $maxAttempts = max(1, (int) config('taploop.otp.max_attempts', 5));
+            if ($record->attempts >= $maxAttempts) {
+                RateLimiter::hit($rateKey, 600);
+
+                return [
+                    'ok' => false,
+                    'reason' => 'max_attempts',
+                    'message' => 'Maximum verification attempts reached for this code. Please request a new OTP.',
+                ];
+            }
+
+            $cleanCode = trim($code);
+            if (! preg_match('/^\d{6}$/', $cleanCode) || ! Hash::check($cleanCode, $record->code_hash)) {
+                $record->increment('attempts');
+                RateLimiter::hit($rateKey, 600);
+                $remaining = max(0, $maxAttempts - $record->attempts);
+
+                return [
+                    'ok' => false,
+                    'reason' => 'mismatch',
+                    'remaining_attempts' => $remaining,
+                    'message' => $remaining > 0
+                        ? "Incorrect 6-digit code. {$remaining} " . ($remaining === 1 ? 'attempt' : 'attempts') . ' remaining.'
+                        : 'Maximum verification attempts reached for this code. Please request a new OTP.',
+                ];
+            }
+
+            // Single-use invalidation
+            $record->update(['verified_at' => now()]);
+            RateLimiter::clear($rateKey);
 
             return [
-                'ok' => false,
-                'reason' => 'not_found',
-                'message' => 'Invalid or already used verification code. Please request a fresh OTP.',
+                'ok' => true,
+                'reason' => 'verified',
+                'message' => 'Email verified successfully.',
             ];
-        }
-
-        if ($record->expires_at->isPast()) {
-            RateLimiter::hit($rateKey, 300);
-
-            return [
-                'ok' => false,
-                'reason' => 'expired',
-                'message' => 'This verification code has expired. Tap Resend OTP for a new code.',
-            ];
-        }
-
-        $maxAttempts = max(1, (int) config('taploop.otp.max_attempts', 5));
-        if ($record->attempts >= $maxAttempts) {
-            RateLimiter::hit($rateKey, 300);
-
-            return [
-                'ok' => false,
-                'reason' => 'locked',
-                'message' => 'Maximum verification attempts reached for this code. Please request a new OTP.',
-            ];
-        }
-
-        $provider = $this->resolveProvider();
-        $isValid = $provider->verifyOtp($phone, $code, $record);
-
-        if (! $isValid) {
-            $record->increment('attempts');
-            RateLimiter::hit($rateKey, 300);
-            $remaining = max(0, $maxAttempts - ($record->attempts + 1));
-
-            return [
-                'ok' => false,
-                'reason' => 'invalid',
-                'remaining_attempts' => $remaining,
-                'message' => $remaining > 0
-                    ? "Incorrect 6-digit OTP code. {$remaining} " . ($remaining === 1 ? 'attempt' : 'attempts') . ' remaining.'
-                    : 'Maximum verification attempts reached for this code. Please request a new OTP.',
-            ];
-        }
-
-        // Atomic one-time claim protects against concurrent replay requests
-        $claimed = OtpCode::whereKey($record->id)
-            ->whereNull('verified_at')
-            ->update(['verified_at' => now()]);
-
-        if ($claimed !== 1) {
-            return [
-                'ok' => false,
-                'reason' => 'replayed',
-                'message' => 'This verification code has already been used.',
-            ];
-        }
-
-        RateLimiter::clear($rateKey);
-        RateLimiter::clear('otp-cooldown:' . sha1($phone));
-
-        return [
-            'ok' => true,
-            'reason' => 'verified',
-            'message' => 'Mobile number verified successfully.',
-        ];
+        });
     }
 
-    public function verify(string $rawPhone, string $code, string $purpose = 'login'): bool
+    private function dispatchEmail(string $transport, string $email, string $code, int $ttlMinutes, ?string $venueName): void
     {
-        return $this->verifyWithResult($rawPhone, $code, $purpose)['ok'];
+        if ($transport === 'dev') {
+            return;
+        }
+
+        $mailable = new CustomerOtpMail($code, $ttlMinutes, $venueName);
+        $fromAddress = (string) config('mail.from.address', 'noreply@taploop.app');
+        $fromName = (string) config('mail.from.name', 'TapLoop');
+
+        if ($transport === 'resend_http') {
+            $apiKey = (string) config('taploop.otp.resend.api_key');
+            $endpoint = (string) config('taploop.otp.resend.endpoint', 'https://api.resend.com');
+            $html = view('emails.customer-otp', [
+                'code' => $code,
+                'ttlMinutes' => $ttlMinutes,
+                'venueName' => $venueName,
+            ])->render();
+            $subject = ($venueName ? "{$venueName} · TapLoop" : 'TapLoop') . " — {$code} is your verification code";
+
+            $response = Http::withToken($apiKey)
+                ->timeout(10)
+                ->acceptJson()
+                ->post($endpoint . '/emails', [
+                    'from' => "{$fromName} <{$fromAddress}>",
+                    'to' => [$email],
+                    'subject' => $subject,
+                    'html' => $html,
+                    'text' => "Your TapLoop verification code is {$code}. It expires in {$ttlMinutes} minutes.",
+                ]);
+
+            if (! $response->successful()) {
+                throw new OtpException('Email provider rejected delivery request.', 'provider_error', 502);
+            }
+
+            return;
+        }
+
+        if ($transport === 'https_api') {
+            $url = (string) config('taploop.otp.https_api.url');
+            $apiKey = (string) config('taploop.otp.https_api.api_key');
+            $html = view('emails.customer-otp', [
+                'code' => $code,
+                'ttlMinutes' => $ttlMinutes,
+                'venueName' => $venueName,
+            ])->render();
+
+            $response = Http::withToken($apiKey)
+                ->timeout(10)
+                ->acceptJson()
+                ->post($url, [
+                    'from' => $fromAddress,
+                    'from_name' => $fromName,
+                    'to' => $email,
+                    'subject' => "TapLoop verification code: {$code}",
+                    'html' => $html,
+                    'text' => "Your TapLoop verification code is {$code}. Valid for {$ttlMinutes} minutes.",
+                ]);
+
+            if (! $response->successful()) {
+                throw new OtpException('Transactional email API returned an error.', 'provider_error', 502);
+            }
+
+            return;
+        }
+
+        if (str_starts_with($transport, 'mail:')) {
+            $mailer = substr($transport, 5);
+            Mail::mailer($mailer)->to($email)->send($mailable);
+        }
     }
 
-    private function logAbuse(string $action, string $phone, ?string $ip, ?int $tenantId): void
+    private function logAbuse(string $event, string $email, ?string $ip, ?int $tenantId): void
     {
         AuditLog::record(
-            action: $action,
-            description: 'OTP throttle triggered for ' . $this->maskPhone($phone),
+            action: $event,
+            description: 'Email OTP rate limit triggered for ' . $this->maskEmail($email) . ' from IP ' . ($ip ?? 'unknown'),
             tenantId: $tenantId,
-            metadata: ['ip' => $ip, 'phone_suffix' => substr($phone, -4)],
         );
     }
 }

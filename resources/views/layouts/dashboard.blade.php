@@ -156,7 +156,7 @@
                 @endif
 
                 <div class="pt-1">
-                    <p class="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-500">Counter POS</p>
+                    <p class="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-500">Counter Scanner</p>
                     <a href="{{ route('staff.scanner') }}" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 font-semibold transition {{ request()->routeIs('staff.scanner*') ? 'bg-emerald-600 text-white' : 'bg-white/5 text-emerald-300 hover:bg-white/10' }}">
                         <i data-lucide="scan-line" class="h-4 w-4"></i> Staff QR Scanner
                     </a>

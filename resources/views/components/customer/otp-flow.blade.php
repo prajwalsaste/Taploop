@@ -7,15 +7,14 @@
 
 <div
     x-data="{
-        step: @js(old('code') ? 'otp' : 'phone'),
+        step: @js(old('code') ? 'otp' : 'email'),
         mode: @js(old('purpose', 'register')),
-        countryCode: '+91',
-        localPhone: @js(preg_replace('/^\+?91/', '', (string) old('phone', ''))),
-        maskedPhone: '',
+        email: @js(old('email', '')),
+        maskedEmail: '',
         digits: ['', '', '', '', '', ''],
         code: @js(old('code', '')),
         name: @js(old('name', '')),
-        email: @js(old('email', '')),
+        phone: @js(old('phone', '')),
         birthday: @js(old('birthday', '')),
         marketingConsent: false,
         needsName: false,
@@ -27,14 +26,6 @@
         statusMsg: '',
         errorMsg: '',
         successMsg: '',
-        get fullPhone() {
-            const clean = String(this.localPhone || '').replace(/\D+/g, '');
-            if (!clean) return '';
-            if (this.countryCode === '+91' && clean.length === 12 && clean.startsWith('91')) {
-                return '+' + clean;
-            }
-            return this.countryCode + clean;
-        },
         syncCode() {
             this.code = this.digits.join('');
         },
@@ -93,8 +84,8 @@
             this.syncCode();
             this.focusBox(Math.min(clean.length, 5));
         },
-        changeNumber() {
-            this.step = 'phone';
+        changeEmail() {
+            this.step = 'email';
             this.errorMsg = '';
             this.statusMsg = '';
             this.digits = ['', '', '', '', '', ''];
@@ -104,10 +95,12 @@
         async requestOtp(isResend = false) {
             this.errorMsg = '';
             this.statusMsg = '';
-            if (!this.fullPhone || this.fullPhone.length < 10) {
-                this.errorMsg = 'Please enter a valid 10-digit mobile number.';
+            const cleanEmail = String(this.email || '').trim().toLowerCase();
+            if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+                this.errorMsg = 'Please enter a valid email address.';
                 return;
             }
+            this.email = cleanEmail;
             this.sending = true;
             try {
                 const res = await fetch(@js(route('customer.otp.send')), {
@@ -118,7 +111,7 @@
                         'X-CSRF-TOKEN': @js(csrf_token())
                     },
                     body: JSON.stringify({
-                        phone: this.fullPhone,
+                        email: this.email,
                         purpose: this.mode,
                         tenant_slug: @js($tenantSlug),
                         is_resend: Boolean(isResend)
@@ -126,14 +119,14 @@
                 });
                 const data = await res.json();
                 if (!res.ok) {
-                    this.errorMsg = data.message || 'Unable to dispatch OTP request.';
+                    this.errorMsg = data.message || 'Unable to send verification code.';
                     if (data.retry_after) {
                         this.startCooldown(data.retry_after);
                     }
                     return;
                 }
-                this.maskedPhone = data.masked_phone || this.fullPhone;
-                this.statusMsg = data.message || 'Verification code requested.';
+                this.maskedEmail = data.masked_email || this.email;
+                this.statusMsg = data.message || 'Verification code sent.';
                 this.devCode = data.dev_code || '';
                 if (data.dev_code && String(data.dev_code).length === 6) {
                     this.digits = String(data.dev_code).split('');
@@ -146,7 +139,7 @@
                 this.startCooldown(data.cooldown || 60);
                 this.focusBox(0);
             } catch (err) {
-                this.errorMsg = 'Network connection error while requesting OTP. Please retry.';
+                this.errorMsg = 'Network error while requesting verification code. Please retry.';
             } finally {
                 this.sending = false;
             }
@@ -162,7 +155,7 @@
             }
             if ((this.mode === 'register' || this.needsName) && !this.name.trim()) {
                 this.needsName = true;
-                this.errorMsg = 'Enter your full name to complete your loyalty card setup.';
+                this.errorMsg = 'Enter your full name to create your digital loyalty card.';
                 return;
             }
             this.verifying = true;
@@ -175,11 +168,11 @@
                         'X-CSRF-TOKEN': @js(csrf_token())
                     },
                     body: JSON.stringify({
-                        phone: this.fullPhone,
+                        email: this.email,
                         code: this.code,
                         purpose: this.mode,
                         name: this.name.trim() || null,
-                        email: this.email.trim() || null,
+                        phone: this.phone.trim() || null,
                         birthday: this.birthday || null,
                         marketing_consent: this.marketingConsent ? 1 : 0,
                         join_token: @js($joinToken),
@@ -199,7 +192,7 @@
                     window.location.href = data.redirect_url;
                 }
             } catch (err) {
-                this.errorMsg = 'Network connection error while verifying OTP. Please retry.';
+                this.errorMsg = 'Network error while verifying code. Please retry.';
             } finally {
                 this.verifying = false;
             }
@@ -231,32 +224,23 @@
     <div x-show="errorMsg" x-cloak class="mt-3 rounded-[9px] border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] font-medium text-rose-700" x-text="errorMsg"></div>
     <div x-show="successMsg" x-cloak class="mt-3 rounded-[9px] border border-[#183A32]/25 bg-[#FAF9F5] px-3 py-2 text-[12px] font-semibold text-[#183A32]" x-text="successMsg"></div>
 
-    {{-- STEP 1: MOBILE NUMBER --}}
-    <div x-show="step === 'phone'" class="mt-4 space-y-3.5">
+    {{-- STEP 1: EMAIL ADDRESS --}}
+    <div x-show="step === 'email'" class="mt-4 space-y-3.5">
         <div>
-            <label class="tl-label">Mobile Number</label>
-            <div class="mt-1.5 flex gap-2">
-                <select x-model="countryCode" aria-label="Country code" class="tl-input w-[92px] shrink-0 px-2.5 text-[13px] font-semibold">
-                    <option value="+91">+91 IN</option>
-                    <option value="+971">+971 AE</option>
-                    <option value="+1">+1 US</option>
-                    <option value="+44">+44 UK</option>
-                    <option value="+65">+65 SG</option>
-                </select>
-                <input
-                    type="tel"
-                    inputmode="numeric"
-                    autocomplete="tel-national"
-                    x-model="localPhone"
-                    @keydown.enter.prevent="requestOtp(false)"
-                    placeholder="98765 43210"
-                    class="tl-input min-w-0 flex-1 text-[14px] tracking-wide"
-                >
-            </div>
+            <label class="tl-label">Email Address</label>
+            <input
+                type="email"
+                inputmode="email"
+                autocomplete="email"
+                x-model="email"
+                @keydown.enter.prevent="requestOtp(false)"
+                placeholder="you@example.com"
+                class="tl-input mt-1.5 w-full text-[14px]"
+            >
         </div>
 
         <p class="text-[11px] leading-relaxed text-[#747970]">
-            We send a one-time 6-digit SMS code to verify your loyalty card. Promotional updates are never sent without separate opt-in consent.
+            We send a one-time 6-digit login code to your email. No password needed. Promotional updates are never sent without opt-in consent.
         </p>
 
         <button
@@ -265,15 +249,15 @@
             :disabled="sending"
             class="flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#171717] px-4 text-[14px] font-semibold text-white transition active:scale-[0.985] hover:bg-[#2a2a2a] disabled:opacity-50"
         >
-            <span x-text="sending ? 'Sending OTP...' : 'Send OTP'"></span>
+            <span x-text="sending ? 'Sending Code...' : 'Send Verification Code'"></span>
             <i x-show="!sending" data-lucide="arrow-right" class="h-4 w-4"></i>
         </button>
     </div>
 
-    {{-- STEP 2: 6-DIGIT OTP VERIFICATION --}}
+    {{-- STEP 2: 6-DIGIT EMAIL OTP VERIFICATION --}}
     <form x-show="step === 'otp'" x-cloak method="POST" action="{{ route('customer.otp.verify') }}" @submit.prevent="submitVerify()" class="mt-4 space-y-3.5">
         @csrf
-        <input type="hidden" name="phone" :value="fullPhone">
+        <input type="hidden" name="email" :value="email">
         <input type="hidden" name="purpose" :value="mode">
         <input type="hidden" name="code" :value="code">
         @if ($joinToken)
@@ -284,11 +268,11 @@
         @endif
 
         <div class="flex items-center justify-between rounded-[10px] bg-[#F8F5EF] px-3 py-2 text-[12px]">
-            <div>
+            <div class="min-w-0 truncate">
                 <span class="text-[#786E65]">Code sent to</span>
-                <strong class="ml-1 font-mono text-[#292420]" x-text="maskedPhone || fullPhone"></strong>
+                <strong class="ml-1 font-mono text-[#292420]" x-text="maskedEmail || email"></strong>
             </div>
-            <button type="button" @click="changeNumber()" class="font-semibold text-[#B66A4B] hover:underline">
+            <button type="button" @click="changeEmail()" class="shrink-0 pl-2 font-semibold text-[#B66A4B] hover:underline">
                 Change
             </button>
         </div>
@@ -299,7 +283,7 @@
 
         <div>
             <div class="flex items-center justify-between">
-                <label class="tl-label">Enter 6-Digit OTP</label>
+                <label class="tl-label">Enter 6-Digit Code</label>
                 <span class="text-[11px] text-[#786E65]">Expires in 5m</span>
             </div>
             <div class="mt-2 grid grid-cols-6 gap-2" @paste="onOtpPaste($event)">
@@ -322,7 +306,7 @@
 
         <div class="flex items-center justify-between text-[12px]">
             <span x-show="cooldown > 0" class="text-[#786E65]">
-                Resend OTP in <span class="font-mono font-semibold text-[#292420]" x-text="cooldown + 's'"></span>
+                Resend code in <span class="font-mono font-semibold text-[#292420]" x-text="cooldown + 's'"></span>
             </span>
             <button
                 type="button"
@@ -331,7 +315,7 @@
                 :disabled="sending"
                 class="font-semibold text-[#B66A4B] hover:underline disabled:opacity-50"
             >
-                <span x-text="sending ? 'Resending...' : 'Resend OTP'"></span>
+                <span x-text="sending ? 'Resending...' : 'Resend Code'"></span>
             </button>
         </div>
 
@@ -342,8 +326,8 @@
             </div>
             <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                    <label class="tl-label">Email (Optional)</label>
-                    <input name="email" type="email" x-model="email" placeholder="you@email.com" class="tl-input mt-1 text-[12px]">
+                    <label class="tl-label">Mobile (Optional)</label>
+                    <input name="phone" type="tel" x-model="phone" placeholder="+91 98765..." class="tl-input mt-1 text-[12px]">
                 </div>
                 <div>
                     <label class="tl-label">Birthday (Optional)</label>

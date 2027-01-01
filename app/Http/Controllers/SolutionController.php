@@ -29,7 +29,7 @@ class SolutionController extends Controller
                 'sample_slug' => 'verve-roasters',
                 'workflows' => [
                     ['title' => 'Per-Table QR & NFC Tags', 'desc' => 'Track which tables and branches drive menu engagement and loyalty signups.'],
-                    ['title' => 'Purchase Reference Guard', 'desc' => 'Require unique POS invoice/bill numbers when awarding spend-based points or stamps to block duplicate credits.'],
+                    ['title' => 'Receipt Reference Guard', 'desc' => 'Require unique receipt or bill numbers when awarding spend-based points or stamps to block duplicate credits.'],
                     ['title' => 'Instant 86’d Item Toggles', 'desc' => 'Mark out-of-stock dishes sold out in one click so servers avoid awkward table apologies.'],
                 ],
             ],

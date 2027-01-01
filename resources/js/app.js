@@ -6,8 +6,10 @@ import {
     Activity,
     AlertCircle,
     AlertTriangle,
+    ArrowDown,
     ArrowLeft,
     ArrowRight,
+    ArrowUp,
     ArrowUpRight,
     Award,
     BadgeCheck,
@@ -38,6 +40,7 @@ import {
     EyeOff,
     FileSpreadsheet,
     Flame,
+    Gamepad2,
     Gift,
     Globe,
     Heart,
@@ -80,6 +83,7 @@ import {
     Sliders,
     SlidersHorizontal,
     Smartphone,
+    Snowflake,
     Sparkles,
     Stamp,
     Star,
@@ -94,6 +98,8 @@ import {
     UserPlus,
     Users,
     Utensils,
+    Volume2,
+    VolumeX,
     Wallet,
     Wifi,
     X,
@@ -110,12 +116,49 @@ let chartPromise = null;
 window.loadChartJs = async () => {
     if (window.Chart) return window.Chart;
     if (!chartPromise) {
-        chartPromise = import('chart.js/auto').then((m) => {
-            window.Chart = m.default;
+        chartPromise = import('chart.js').then((m) => {
+            const {
+                Chart,
+                BarController,
+                BarElement,
+                DoughnutController,
+                ArcElement,
+                LineController,
+                LineElement,
+                PointElement,
+                CategoryScale,
+                LinearScale,
+                Tooltip,
+                Legend,
+                Filler,
+            } = m;
+            Chart.register(
+                BarController,
+                BarElement,
+                DoughnutController,
+                ArcElement,
+                LineController,
+                LineElement,
+                PointElement,
+                CategoryScale,
+                LinearScale,
+                Tooltip,
+                Legend,
+                Filler
+            );
+            window.Chart = Chart;
             return window.Chart;
         });
     }
     return chartPromise;
+};
+
+let gamesPromise = null;
+window.loadTapLoopGames = async () => {
+    if (!gamesPromise) {
+        gamesPromise = import('./games-lazy.js').then((m) => m.createTapLoopGamesState);
+    }
+    return gamesPromise;
 };
 
 let qrPromise = null;
@@ -134,8 +177,10 @@ const iconSet = {
     Activity,
     AlertCircle,
     AlertTriangle,
+    ArrowDown,
     ArrowLeft,
     ArrowRight,
+    ArrowUp,
     ArrowUpRight,
     Award,
     BadgeCheck,
@@ -166,6 +211,7 @@ const iconSet = {
     EyeOff,
     FileSpreadsheet,
     Flame,
+    Gamepad2,
     Gift,
     Globe,
     Heart,
@@ -208,6 +254,7 @@ const iconSet = {
     Sliders,
     SlidersHorizontal,
     Smartphone,
+    Snowflake,
     Sparkles,
     Stamp,
     Star,
@@ -222,6 +269,8 @@ const iconSet = {
     UserPlus,
     Users,
     Utensils,
+    Volume2,
+    VolumeX,
     Wallet,
     Wifi,
     X,

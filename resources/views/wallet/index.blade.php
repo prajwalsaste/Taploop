@@ -94,5 +94,36 @@
             </div>
         </div>
     @endif
+
+    {{-- Secure Migration for Existing Phone-Only Loyalty Passes --}}
+    <div x-data="{ openMigrate: {{ $errors->has('phone') || $errors->has('card_code') ? 'true' : 'false' }} }" class="rounded-[16px] border border-[#E8E1D8] bg-[#FFFDF9] p-4">
+        <button type="button" @click="openMigrate = !openMigrate" class="flex w-full items-center justify-between text-left">
+            <div>
+                <p class="text-[13px] font-semibold text-[#292420]">Have an older mobile-number loyalty pass?</p>
+                <p class="text-[11.5px] text-[#786E65]">Link your previous stamps &amp; rewards by verifying both your mobile number and card code.</p>
+            </div>
+            <i data-lucide="chevron-down" class="h-4 w-4 shrink-0 text-[#786E65] transition" :class="openMigrate ? 'rotate-180' : ''"></i>
+        </button>
+
+        <form x-show="openMigrate" x-cloak method="POST" action="{{ route('wallet.migrate_mobile') }}" class="mt-3.5 space-y-3 border-t border-[#E8E1D8] pt-3.5">
+            @csrf
+            @if ($errors->has('phone') || $errors->has('card_code'))
+                <p class="text-[12px] font-medium text-rose-700">{{ $errors->first('card_code') ?: $errors->first('phone') }}</p>
+            @endif
+            <div class="grid gap-2.5 sm:grid-cols-2">
+                <div>
+                    <label class="tl-label">Previous Mobile Number</label>
+                    <input type="tel" name="phone" required value="{{ old('phone') }}" placeholder="+91 98765 43210" class="tl-input mt-1 text-[12.5px]">
+                </div>
+                <div>
+                    <label class="tl-label">Loyalty Card Code</label>
+                    <input type="text" name="card_code" required value="{{ old('card_code') }}" placeholder="TL-XXXX-XXXX" class="tl-input mt-1 font-mono text-[12.5px] uppercase">
+                </div>
+            </div>
+            <button type="submit" class="tl-btn-primary w-full py-2.5 text-[12.5px]">
+                Verify &amp; Recover Mobile Pass
+            </button>
+        </form>
+    </div>
 </div>
 @endsection

@@ -2,7 +2,7 @@
 
 @section('title', 'Subscription Plans — TapLoop Admin')
 @section('page_title', 'Subscription Plans & Billing Ledger')
-@section('page_subtitle', 'Configure Starter, Growth, and Pro INR pricing and feature flags.')
+@section('page_subtitle', 'Manage commercial plan pricing, limits, and active business subscriptions.')
 
 @section('content')
 <div class="grid gap-6 lg:grid-cols-3">

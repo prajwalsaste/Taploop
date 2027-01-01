@@ -61,11 +61,11 @@
                         <x-ui.media-uploader name="image_file" label="Product Photo" profile="menu" hint="Auto-compressed under 200 KB for fast mobile menus" />
                     </div>
                     <div>
-                        <label class="tl-label">Size / Variant Prices (Optional)</label>
-                        <input name="variations_text" type="text" placeholder="Regular: 240 | Large: 310" class="tl-input mt-1 text-xs">
+                        <label class="tl-label">Half/Full or Size Prices (Optional)</label>
+                        <input name="variations_text" type="text" placeholder="Half: 150 | Full: 240 · or Regular: 190 | Large: 250" class="tl-input mt-1 text-xs">
                     </div>
                     <label class="flex items-center gap-2 text-xs font-semibold text-[#17221D]">
-                        <input type="checkbox" name="is_available" value="1" checked class="text-[#176B54]"> Available for order
+                        <input type="checkbox" name="is_available" value="1" checked class="text-[#176B54]"> Available on menu
                     </label>
                     <button type="submit" class="tl-btn-primary w-full py-2.5 text-sm">Add Menu Item</button>
                 </form>
@@ -99,7 +99,7 @@
                             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div class="flex items-center gap-3.5">
                                     @if ($item->image_url)
-                                        <img src="{{ $item->image_url }}" alt="{{ $item->name }}" class="h-14 w-14 shrink-0 rounded-xl object-cover border border-stone-200">
+                                        <img src="{{ $item->image_url }}" alt="{{ $item->name }}" loading="lazy" decoding="async" class="h-14 w-14 shrink-0 rounded-xl object-cover border border-stone-200">
                                     @else
                                         <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-stone-200 text-stone-500">
                                             <i data-lucide="utensils" class="h-5 w-5"></i>

@@ -72,6 +72,9 @@ class ExperienceBuilderController extends Controller
             'hotel_gallery_files' => ['nullable', 'array', 'max:10'],
             'hotel_gallery_files.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'section_order' => ['nullable', 'string', 'max:255'],
+            'winter_theme_enabled' => ['nullable', 'boolean'],
+            'winter_starts_at' => ['nullable', 'date'],
+            'winter_ends_at' => ['nullable', 'date', 'after_or_equal:winter_starts_at'],
         ]);
 
         $logoUrl = $this->replaceTenantMedia(
@@ -165,6 +168,9 @@ class ExperienceBuilderController extends Controller
                 'website' => $validated['website'] ?? null,
             ]),
             'draft_experience_config' => $snapshot,
+            'winter_theme_enabled' => $request->boolean('winter_theme_enabled'),
+            'winter_starts_at' => $validated['winter_starts_at'] ?? null,
+            'winter_ends_at' => $validated['winter_ends_at'] ?? null,
             'onboarding_completed_at' => $tenant->onboarding_completed_at ?? now(),
         ];
 

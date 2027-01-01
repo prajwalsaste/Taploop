@@ -36,6 +36,8 @@
     $initialShowFeedback = (bool) ($config['show_feedback'] ?? true);
     $initialShowSocials = (bool) ($config['show_socials'] ?? true);
     $initialShowOffers = (bool) ($config['show_offers'] ?? true);
+    $hasGames = app(\App\Services\PlanFeatureService::class)->hasFeature($tenant, 'customer_games');
+    $winterActive = $tenant->isWinterThemeActive() && app(\App\Services\PlanFeatureService::class)->hasFeature($tenant, 'winter_theme');
 
     $locationLabel = $tag?->location_label ?: $branch?->name;
     $shortDesc = trim((string) ($config['welcome_message'] ?? $tenant->tagline ?? $tenant->description ?? ''));
@@ -80,6 +82,7 @@
         menuTracked: false,
         menuQuery: '',
         activeCategory: 'all',
+        dietFilter: 'all',
         activeItem: null,
         selectedVariationIdx: 0,
         activeGalleryPhoto: null,
@@ -160,7 +163,9 @@
         },
         openSheet(name) {
             this.openingVisible = false;
-            this.screen = 'home';
+            if (name !== 'games') {
+                this.screen = 'home';
+            }
             this.sheet = name;
             if (!this.isPreview) {
                 try {
@@ -236,6 +241,7 @@
     data-theme="{{ $themePreset }}"
     class="relative {{ $isPreview ? 'min-h-full' : 'tl-dvh-shell' }} bg-[#F5F4F0] text-[#171717]"
 >
+    <x-customer.winter-overlay :active="$winterActive" :is-preview="$isPreview" />
     @if ($isDraftPreview)
         <div class="tl-safe-top bg-[#C58A43] px-4 py-1.5 text-center text-[11px] font-bold tracking-wide text-white">
             DRAFT PREVIEW — Not yet published to customers
@@ -609,6 +615,17 @@
                             <i data-lucide="x" class="h-3 w-3"></i>
                         </button>
                     </div>
+
+                    @if ($hasGames)
+                        <button
+                            type="button"
+                            @click="openSheet('games')"
+                            class="inline-flex items-center gap-1.5 rounded-full border border-black/[0.06] bg-white/90 px-3 py-1 text-[10.5px] font-semibold text-[#123C32] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition hover:bg-white active:scale-[0.97]"
+                        >
+                            <i data-lucide="gamepad-2" class="h-3 w-3"></i>
+                            <span>Mini Games</span>
+                        </button>
+                    @endif
                 </div>
             @endif
 
@@ -903,21 +920,29 @@
                     <input type="search" x-model="menuQuery" placeholder="{{ __('taploop.search_menu') }}" class="w-full rounded-[12px] border border-black/[0.08] bg-white py-2.5 pl-10 pr-3.5 text-[13.5px] text-[#171717] outline-none placeholder:text-[#666B66]/70 focus:border-[#171717]">
                 </div>
 
-                <div class="tl-no-scrollbar flex gap-1.5 overflow-x-auto pb-1 text-[12.5px] font-medium">
-                    <button
-                        type="button"
-                        @click="activeCategory = 'all'"
-                        :class="activeCategory === 'all' ? 'bg-[#171717] text-white border-[#171717]' : 'bg-white text-[#666B66] border-black/[0.08]'"
-                        class="shrink-0 rounded-full border px-4 py-1.5 transition"
-                    >{{ __('taploop.all') }}</button>
-                    @foreach ($categories as $cat)
+                <div class="space-y-2">
+                    <div class="tl-no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5 text-[12.5px] font-medium">
                         <button
                             type="button"
-                            @click="activeCategory = '{{ $cat->id }}'"
-                            :class="activeCategory === '{{ $cat->id }}' ? 'bg-[#171717] text-white border-[#171717]' : 'bg-white text-[#666B66] border-black/[0.08]'"
+                            @click="activeCategory = 'all'"
+                            :class="activeCategory === 'all' ? 'bg-[#171717] text-white border-[#171717]' : 'bg-white text-[#666B66] border-black/[0.08]'"
                             class="shrink-0 rounded-full border px-4 py-1.5 transition"
-                        >{{ $cat->name }}</button>
-                    @endforeach
+                        >{{ __('taploop.all') }}</button>
+                        @foreach ($categories as $cat)
+                            <button
+                                type="button"
+                                @click="activeCategory = '{{ $cat->id }}'"
+                                :class="activeCategory === '{{ $cat->id }}' ? 'bg-[#171717] text-white border-[#171717]' : 'bg-white text-[#666B66] border-black/[0.08]'"
+                                class="shrink-0 rounded-full border px-4 py-1.5 transition"
+                            >{{ $cat->name }}</button>
+                        @endforeach
+                    </div>
+
+                    <div class="inline-flex items-center gap-1 rounded-full border border-black/[0.08] bg-white p-0.5 text-[11px] font-semibold">
+                        <button type="button" @click="dietFilter = 'all'" :class="dietFilter === 'all' ? 'bg-[#171717] text-white' : 'text-[#666B66]'" class="rounded-full px-3 py-1 transition">All Items</button>
+                        <button type="button" @click="dietFilter = 'veg'" :class="dietFilter === 'veg' ? 'bg-[#28A669] text-white' : 'text-[#666B66]'" class="rounded-full px-3 py-1 transition">Veg Only</button>
+                        <button type="button" @click="dietFilter = 'non_veg'" :class="dietFilter === 'non_veg' ? 'bg-rose-600 text-white' : 'text-[#666B66]'" class="rounded-full px-3 py-1 transition">Non-Veg</button>
+                    </div>
                 </div>
 
                 <div class="space-y-5">
@@ -925,7 +950,7 @@
                         <div x-show="activeCategory === 'all' || activeCategory === '{{ $cat->id }}'" class="space-y-2.5">
                             <div class="flex items-center gap-2.5">
                                 @if ($cat->image_url)
-                                    <img src="{{ $cat->image_url }}" alt="{{ $cat->name }}" class="h-8 w-8 shrink-0 rounded-full border border-black/[0.06] object-cover">
+                                    <img src="{{ $cat->image_url }}" alt="{{ $cat->name }}" loading="lazy" decoding="async" class="h-8 w-8 shrink-0 rounded-full border border-black/[0.06] object-cover">
                                 @endif
                                 <h3 class="text-[16px] font-semibold text-[#171717]">{{ $cat->name }}</h3>
                             </div>
@@ -947,11 +972,12 @@
                                             'variations' => $variationsList,
                                             'category' => $cat->name,
                                         ];
+                                        $isVegCompatible = $item->diet_type !== 'non_veg';
                                     @endphp
                                     <button
                                         type="button"
                                         @click='openMenuItem(@json($itemPayload))'
-                                        x-show="!menuQuery.trim() || @js(strtolower($item->name . ' ' . ($item->description ?? ''))).includes(menuQuery.trim().toLowerCase())"
+                                        x-show="(dietFilter === 'all' || (dietFilter === 'veg' ? @js($isVegCompatible) : @js($item->diet_type === 'non_veg'))) && (!menuQuery.trim() || @js(strtolower($item->name . ' ' . ($item->description ?? ''))).includes(menuQuery.trim().toLowerCase()))"
                                         class="flex w-full cursor-pointer items-center gap-3.5 px-4 py-3.5 text-left transition hover:bg-[#F5F4F0]/50 active:scale-[0.992]"
                                     >
                                         <div class="min-w-0 flex-1">
@@ -974,7 +1000,7 @@
                                             </div>
                                         </div>
                                         @if ($item->image_url)
-                                            <img src="{{ $item->image_url }}" alt="{{ $item->name }}" class="h-[68px] w-[68px] shrink-0 rounded-[12px] border border-black/[0.06] bg-[#F5F4F0] object-cover">
+                                            <img src="{{ $item->image_url }}" alt="{{ $item->name }}" loading="lazy" decoding="async" class="h-[68px] w-[68px] shrink-0 rounded-[12px] border border-black/[0.06] bg-[#F5F4F0] object-cover">
                                         @endif
                                     </button>
                                 @endforeach
@@ -1002,7 +1028,7 @@
                 <template x-if="activeItem">
                     <div>
                         <div class="relative bg-[#F5F4F0]" x-show="activeItem.image_url">
-                            <img :src="activeItem.image_url" :alt="activeItem.name" class="h-56 w-full object-cover">
+                            <img :src="activeItem.image_url" :alt="activeItem.name" loading="lazy" decoding="async" class="h-56 w-full object-cover">
                             <button type="button" @click="activeItem = null" class="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#171717] shadow" aria-label="Close item details">✕</button>
                         </div>
                         <div class="p-5">
@@ -1426,5 +1452,9 @@
                 </ol>
             </div>
         </div>
+    @endif
+
+    @if ($hasGames)
+        <x-customer.mini-games :tenant="$tenant" :is-preview="$isPreview" />
     @endif
 </div>

@@ -2,13 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Mail\CustomerOtpMail;
 use App\Models\CustomerCard;
-use App\Models\LoyaltyProgram;
-use App\Models\Tenant;
+use App\Models\OtpCode;
 use App\Models\User;
-use App\Services\OtpService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
@@ -17,83 +17,78 @@ class TapLoopCommercialOtpAndSyncTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_msg91_otp_success_failure_http200_error_and_zero_leakage(): void
+    public function test_https_email_otp_resend_api_smtp_fallback_and_zero_leakage(): void
     {
         $this->seed();
 
         config([
-            'taploop.otp.provider' => 'msg91',
+            'taploop.otp.transport' => 'resend',
             'taploop.otp.dev_expose_code' => true,
-            'taploop.otp.msg91.auth_key' => 'test_msg91_auth_key',
-            'taploop.otp.msg91.template_id' => 'tpl_123456',
-            'taploop.otp.msg91.base_url' => 'https://control.msg91.com/api/v5',
+            'taploop.otp.resend.api_key' => 're_test_key_123',
+            'taploop.otp.resend.endpoint' => 'https://api.resend.com',
         ]);
 
-        // 1. Provider failure (non-success JSON type) returns 502 and deletes pending OTP
-        // 2. Subsequent successful MSG91 dispatch NEVER exposes dev_code and masks phone
+        // 1. Provider HTTP error returns 502 and deletes pending OTP row
+        // 2. Successful HTTPS Resend API dispatch NEVER leaks dev_code and masks email
         $sendAttempts = 0;
-        $verifyAttempts = 0;
-        Http::fake(function ($request) use (&$sendAttempts, &$verifyAttempts) {
-            $url = $request->url();
-            if (str_contains($url, '/otp/verify')) {
-                $verifyAttempts++;
-                if ($verifyAttempts === 1) {
-                    // MSG91 returns HTTP 200 even when OTP is invalid ("type": "error")
-                    return Http::response(['type' => 'error', 'message' => 'OTP not match'], 200);
-                }
-
-                return Http::response(['type' => 'success', 'message' => 'OTP verified success'], 200);
-            }
-
-            if (str_contains($url, '/otp')) {
+        $capturedCode = null;
+        Http::fake(function ($request) use (&$sendAttempts, &$capturedCode) {
+            if (str_contains($request->url(), 'api.resend.com/emails')) {
                 $sendAttempts++;
                 if ($sendAttempts === 1) {
-                    return Http::response(['type' => 'error', 'message' => 'Invalid template_id'], 400);
+                    return Http::response(['message' => 'Invalid API key'], 401);
                 }
 
-                return Http::response(['type' => 'success', 'request_id' => 'req_msg91_001'], 200);
+                $body = $request->data();
+                if (preg_match('/\b(\d{6})\b/', (string) ($body['text'] ?? ''), $m)) {
+                    $capturedCode = $m[1];
+                }
+
+                return Http::response(['id' => 're_msg_001'], 200);
             }
 
             return Http::response([], 404);
         });
 
         $failRes = $this->postJson('/customer/otp/send', [
-            'phone' => '9876501122',
+            'email' => 'riya.kulkarni@example.com',
             'purpose' => 'register',
             'tenant_slug' => 'verve-roasters',
         ]);
         $failRes->assertStatus(502)->assertJsonPath('ok', false);
-        $this->assertDatabaseMissing('otp_codes', ['phone' => '+919876501122']);
+        $this->assertDatabaseMissing('otp_codes', ['email' => 'riya.kulkarni@example.com']);
 
-        RateLimiter::clear('otp-daily-phone:' . sha1('+919876501122'));
-        RateLimiter::clear('otp-cooldown:' . sha1('+919876501122'));
+        RateLimiter::clear('otp-email-daily:' . sha1('riya.kulkarni@example.com'));
+        RateLimiter::clear('otp-email-cooldown:' . sha1('riya.kulkarni@example.com'));
 
         $sendRes = $this->postJson('/customer/otp/send', [
-            'phone' => '9876501122',
+            'email' => 'RIYA.KULKARNI@example.com',
             'purpose' => 'register',
             'tenant_slug' => 'verve-roasters',
         ]);
 
         $sendRes->assertOk()
             ->assertJsonPath('ok', true)
-            ->assertJsonPath('provider', 'msg91')
-            ->assertJsonPath('masked_phone', '+91 ••••••1122')
+            ->assertJsonPath('provider', 'resend_http')
             ->assertJsonMissingPath('dev_code');
 
-        // 3. HTTP 200 {"type":"error"} from MSG91 verify MUST fail verification cleanly
+        $this->assertStringContainsString('@example.com', (string) $sendRes->json('masked_email'));
+        $this->assertNotNull($capturedCode);
+
+        // Wrong code fails verification
         $this->postJson('/customer/otp/verify', [
-            'phone' => '+919876501122',
-            'code' => '999999',
+            'email' => 'riya.kulkarni@example.com',
+            'code' => '000000',
             'purpose' => 'register',
             'name' => 'Riya Kulkarni',
             'join_token' => 'ENROLL-VERVE-CLUB',
         ])->assertStatus(422)->assertJsonPath('ok', false);
         $this->assertGuest();
 
-        // 4. Valid MSG91 verification creates verified customer, membership card, and real notifications
+        // Valid 6-digit OTP registers email-verified customer & activates loyalty card
         $verifyRes = $this->postJson('/customer/otp/verify', [
-            'phone' => '+919876501122',
-            'code' => '448822',
+            'email' => 'riya.kulkarni@example.com',
+            'code' => $capturedCode,
             'purpose' => 'register',
             'name' => 'Riya Kulkarni',
             'marketing_consent' => true,
@@ -104,20 +99,48 @@ class TapLoopCommercialOtpAndSyncTest extends TestCase
         $verifyRes->assertOk()->assertJsonPath('ok', true);
         $this->assertAuthenticated();
 
-        $user = User::where('phone', '+919876501122')->firstOrFail();
-        $this->assertNotNull($user->mobile_verified_at);
+        $user = User::where('email', 'riya.kulkarni@example.com')->firstOrFail();
+        $this->assertNotNull($user->email_verified_at);
         $this->assertTrue($user->marketing_consent);
         $this->assertDatabaseHas('customer_cards', ['user_id' => $user->id]);
         $this->assertGreaterThanOrEqual(2, $user->notifications()->count());
     }
 
+    public function test_laravel_smtp_mailable_renders_branded_html_otp_cleanly(): void
+    {
+        $this->seed();
+        Mail::fake();
+
+        config([
+            'taploop.otp.transport' => 'auto',
+            'taploop.otp.resend.api_key' => null,
+            'taploop.otp.https_api.url' => null,
+            'mail.default' => 'smtp',
+        ]);
+
+        $this->postJson('/customer/otp/send', [
+            'email' => 'smtp.guest@example.com',
+            'purpose' => 'register',
+            'tenant_slug' => 'verve-roasters',
+        ])->assertOk()->assertJsonPath('provider', 'mail:smtp');
+
+        Mail::assertSent(CustomerOtpMail::class, function (CustomerOtpMail $mail) {
+            return $mail->hasTo('smtp.guest@example.com') && $mail->venueName === 'Verve Roasters';
+        });
+    }
+
     public function test_invalid_otp_max_attempts_expired_replay_and_resend_cooldown(): void
     {
         $this->seed();
-        config(['taploop.otp.provider' => 'dev', 'taploop.otp.resend_cooldown_seconds' => 60, 'taploop.otp.max_attempts' => 5]);
+        config([
+            'taploop.otp.transport' => 'dev',
+            'taploop.otp.resend_cooldown_seconds' => 60,
+            'taploop.otp.max_attempts' => 5,
+            'taploop.otp.dev_expose_code' => true,
+        ]);
 
         $otpRes = $this->postJson('/customer/otp/send', [
-            'phone' => '9876512345',
+            'email' => 'cooldown.guest@example.com',
             'purpose' => 'register',
         ])->assertOk();
 
@@ -126,16 +149,16 @@ class TapLoopCommercialOtpAndSyncTest extends TestCase
 
         // Immediate resend within 60s cooldown is rejected with 429 + retry_after
         $this->postJson('/customer/otp/send', [
-            'phone' => '9876512345',
+            'email' => 'cooldown.guest@example.com',
             'purpose' => 'register',
             'is_resend' => true,
         ])->assertStatus(429)
             ->assertJsonPath('code', 'cooldown');
 
-        // Exhaust 5 failed verification attempts -> locks code even against valid OTP afterward
+        // Exhaust 5 failed attempts -> locks code even against valid OTP afterward
         for ($i = 0; $i < 5; $i++) {
             $this->postJson('/customer/otp/verify', [
-                'phone' => '+919876512345',
+                'email' => 'cooldown.guest@example.com',
                 'code' => '000001',
                 'purpose' => 'register',
                 'name' => 'Dev Test User',
@@ -143,41 +166,41 @@ class TapLoopCommercialOtpAndSyncTest extends TestCase
         }
 
         $this->postJson('/customer/otp/verify', [
-            'phone' => '+919876512345',
+            'email' => 'cooldown.guest@example.com',
             'code' => $validCode,
             'purpose' => 'register',
             'name' => 'Dev Test User',
         ])->assertStatus(422)->assertJsonPath('ok', false);
 
-        // Expired & replay tests executed with distinct client IP to verify OTP logic independently of per-IP 12/min route throttle
+        // Expired & replay tests with distinct IP
         $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.21']);
 
-        RateLimiter::clear('otp-cooldown:' . sha1('+919876598765'));
+        RateLimiter::clear('otp-email-cooldown:' . sha1('expired.guest@example.com'));
         $expRes = $this->postJson('/customer/otp/send', [
-            'phone' => '9876598765',
+            'email' => 'expired.guest@example.com',
             'purpose' => 'register',
         ])->assertOk();
         $expCode = $expRes->json('dev_code');
 
-        \App\Models\OtpCode::where('phone', '+919876598765')->update(['expires_at' => now()->subMinute()]);
+        OtpCode::where('email', 'expired.guest@example.com')->update(['expires_at' => now()->subMinute()]);
 
         $this->postJson('/customer/otp/verify', [
-            'phone' => '+919876598765',
+            'email' => 'expired.guest@example.com',
             'code' => $expCode,
             'purpose' => 'register',
             'name' => 'Expired User',
         ])->assertStatus(422);
 
         // Replay protection test
-        RateLimiter::clear('otp-cooldown:' . sha1('+919876544332'));
+        RateLimiter::clear('otp-email-cooldown:' . sha1('singleuse.guest@example.com'));
         $okRes = $this->postJson('/customer/otp/send', [
-            'phone' => '9876544332',
+            'email' => 'singleuse.guest@example.com',
             'purpose' => 'register',
         ])->assertOk();
         $okCode = $okRes->json('dev_code');
 
         $this->postJson('/customer/otp/verify', [
-            'phone' => '+919876544332',
+            'email' => 'singleuse.guest@example.com',
             'code' => $okCode,
             'purpose' => 'register',
             'name' => 'Single Use User',
@@ -187,7 +210,7 @@ class TapLoopCommercialOtpAndSyncTest extends TestCase
 
         // Attempting to replay the already verified OTP fails
         $this->postJson('/customer/otp/verify', [
-            'phone' => '+919876544332',
+            'email' => 'singleuse.guest@example.com',
             'code' => $okCode,
             'purpose' => 'register',
             'name' => 'Single Use User',
@@ -197,45 +220,45 @@ class TapLoopCommercialOtpAndSyncTest extends TestCase
     public function test_duplicate_registration_prevented_and_existing_customer_recovers_card_and_live_sync(): void
     {
         $this->seed();
-        config(['taploop.otp.provider' => 'dev']);
+        config(['taploop.otp.transport' => 'dev', 'taploop.otp.dev_expose_code' => true]);
 
         $staff = User::where('email', 'elena@ververoasters.com')->firstOrFail();
 
-        // Step 1: Register brand-new customer via OTP & join Verve
-        $r1 = $this->postJson('/customer/otp/send', ['phone' => '9811122334', 'purpose' => 'register'])->assertOk();
+        // Step 1: Register brand-new customer via Email OTP & join Verve
+        $r1 = $this->postJson('/customer/otp/send', ['email' => 'ananya@example.com', 'purpose' => 'register'])->assertOk();
         $this->postJson('/customer/otp/verify', [
-            'phone' => '+919811122334',
+            'email' => 'ananya@example.com',
             'code' => $r1->json('dev_code'),
             'purpose' => 'register',
             'name' => 'Ananya Deshmukh',
             'join_token' => 'ENROLL-VERVE-CLUB',
         ])->assertOk();
 
-        $customer = User::where('phone', '+919811122334')->firstOrFail();
+        $customer = User::where('email', 'ananya@example.com')->firstOrFail();
         $card = CustomerCard::withoutGlobalScope('tenant')->where('user_id', $customer->id)->firstOrFail();
 
-        // Staff awards 2 stamps -> customer balance updates and triggers live notification
+        // Staff awards 2 stamps
         $this->actingAs($staff)->postJson('/staff/scanner/stamp', [
             'card_id' => $card->id,
             'stamps' => 2,
             'purchase_reference' => 'LIVE-SYNC-101',
         ])->assertOk();
 
-        // Logout & recover account via OTP again (even using 'register' purpose must NOT create a duplicate user/card!)
+        // Logout & recover account via Email OTP again (even using 'register' purpose must NOT create a duplicate user/card!)
         auth()->logout();
-        $r2 = $this->postJson('/customer/otp/send', ['phone' => '09811122334', 'purpose' => 'register'])->assertOk();
+        RateLimiter::clear('otp-email-cooldown:' . sha1('ananya@example.com'));
+        $r2 = $this->postJson('/customer/otp/send', ['email' => 'ANANYA@example.com', 'purpose' => 'register'])->assertOk();
         $this->postJson('/customer/otp/verify', [
-            'phone' => '+919811122334',
+            'email' => 'ananya@example.com',
             'code' => $r2->json('dev_code'),
             'purpose' => 'register',
             'name' => 'Ananya Deshmukh Duplicate Attempt',
             'join_token' => 'ENROLL-VERVE-CLUB',
         ])->assertOk();
 
-        $this->assertSame(1, User::where('phone', '+919811122334')->count());
+        $this->assertSame(1, User::where('email', 'ananya@example.com')->count());
         $this->assertSame(1, CustomerCard::withoutGlobalScope('tenant')->where('user_id', $customer->id)->count());
 
-        // Customer polls live endpoints and receives updated stamp balance (2)
         $this->actingAs($customer)
             ->getJson("/wallet/cards/{$card->id}/live")
             ->assertOk()
@@ -247,7 +270,7 @@ class TapLoopCommercialOtpAndSyncTest extends TestCase
             ->assertJsonPath('authenticated', true)
             ->assertJsonPath('card.current_stamps', 2);
 
-        // Tenant / cross-customer isolation on live card polling
+        // Cross-customer isolation
         $otherCustomer = User::where('email', 'chloe@example.com')->firstOrFail();
         $this->actingAs($otherCustomer)
             ->getJson("/wallet/cards/{$card->id}/live")

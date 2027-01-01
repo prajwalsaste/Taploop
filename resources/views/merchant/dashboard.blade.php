@@ -93,21 +93,15 @@
         </div>
     @endif
 
-    {{-- Merchant Quick Actions --}}
+    {{-- Streamlined Quick Actions --}}
     <div class="tl-card p-3 sm:p-4">
         <div class="flex flex-wrap items-center gap-2">
             <span class="mr-1 text-[11px] font-semibold uppercase tracking-wider text-[#66736D]">Quick Actions</span>
             <a href="{{ route('merchant.menu.index') }}" class="tl-btn-secondary py-1.5 text-xs">
-                <i data-lucide="utensils" class="h-3.5 w-3.5 text-[#176B54]"></i> Add Menu Item
-            </a>
-            <a href="{{ route('merchant.customers.index') }}" class="tl-btn-secondary py-1.5 text-xs">
-                <i data-lucide="users" class="h-3.5 w-3.5 text-[#176B54]"></i> Customers
-            </a>
-            <a href="{{ route('staff.scanner') }}" class="tl-btn-primary py-1.5 text-xs">
-                <i data-lucide="scan-line" class="h-3.5 w-3.5"></i> Scan Customer QR
+                <i data-lucide="utensils" class="h-3.5 w-3.5 text-[#176B54]"></i> Digital Menu
             </a>
             <a href="{{ route('merchant.programs.index') }}" class="tl-btn-secondary py-1.5 text-xs">
-                <i data-lucide="award" class="h-3.5 w-3.5 text-[#C58A43]"></i> Loyalty &amp; Rewards
+                <i data-lucide="award" class="h-3.5 w-3.5 text-[#C58A43]"></i> Loyalty Cards
             </a>
             <a href="{{ route('merchant.qr.index') }}" class="tl-btn-secondary py-1.5 text-xs">
                 <i data-lucide="qr-code" class="h-3.5 w-3.5 text-[#176B54]"></i> QR &amp; NFC Tags

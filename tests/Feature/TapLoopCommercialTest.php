@@ -122,12 +122,12 @@ class TapLoopCommercialTest extends TestCase
         $this->actingAs($owner)->get('/app/feedback')->assertOk()->assertSee('Loved the Yuzu Espresso Tonic!');
     }
 
-    public function test_mobile_otp_customer_registration_and_card_recovery(): void
+    public function test_email_otp_customer_registration_and_card_recovery(): void
     {
         $this->seed();
 
         $otpRes = $this->postJson('/customer/otp/send', [
-            'phone' => '9876543210',
+            'email' => 'aarav.nair@example.com',
             'purpose' => 'register',
         ])->assertOk();
 
@@ -136,15 +136,15 @@ class TapLoopCommercialTest extends TestCase
 
         // Wrong OTP fails
         $this->post('/customer/otp/verify', [
-            'phone' => '9876543210',
+            'email' => 'aarav.nair@example.com',
             'code' => '000000',
             'purpose' => 'register',
             'name' => 'Aarav Nair',
         ])->assertSessionHasErrors('code');
 
-        // Valid OTP registers customer with marketing consent & joins Verve
+        // Valid OTP registers email-verified customer with marketing consent & joins Verve
         $this->post('/customer/otp/verify', [
-            'phone' => '9876543210',
+            'email' => 'aarav.nair@example.com',
             'code' => $code,
             'purpose' => 'register',
             'name' => 'Aarav Nair',
@@ -153,9 +153,9 @@ class TapLoopCommercialTest extends TestCase
             'join_token' => 'ENROLL-VERVE-CLUB',
         ])->assertRedirect();
 
-        $user = User::where('phone', '+919876543210')->firstOrFail();
+        $user = User::where('email', 'aarav.nair@example.com')->firstOrFail();
         $this->assertTrue($user->marketing_consent);
-        $this->assertNotNull($user->mobile_verified_at);
+        $this->assertNotNull($user->email_verified_at);
         $this->assertDatabaseHas('customer_cards', ['user_id' => $user->id]);
     }
 

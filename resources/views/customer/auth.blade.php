@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Customer Mobile OTP Login & Wallet Recovery — TapLoop')
+@section('title', 'Customer Email Login & Wallet Recovery — TapLoop')
 @section('body_class', 'min-h-full bg-[#F8F5EF] text-[#292420] tl-pwa-mobile tl-mobile-keyboard-target')
 
 @section('pwa_head')
@@ -16,15 +16,15 @@
     <div class="mx-auto w-full max-w-md">
         <a href="{{ route('landing') }}" class="flex items-center justify-center gap-2.5">
             <span class="flex h-9 w-9 items-center justify-center rounded-[11px] bg-[#292420] text-[#FFFDF9]">
-                <i data-lucide="smartphone" class="h-4 w-4"></i>
+                <i data-lucide="mail" class="h-4 w-4"></i>
             </span>
             <span class="font-editorial-playfair text-[20px] font-semibold tracking-tight text-[#292420]">TapLoop Wallet</span>
         </a>
         <h1 class="font-editorial-playfair mt-5 text-center text-[26px] font-semibold tracking-tight text-[#292420]">
-            Mobile Sign In &amp; Card Recovery
+            Passwordless Email Sign In
         </h1>
         <p class="mt-1.5 text-center text-[13px] text-[#786E65]">
-            Verify your Indian +91 or international mobile number to open or recover your loyalty cards.
+            Enter your email address for a 6-digit login code to view or recover your loyalty cards.
         </p>
 
         <div class="mt-6">
@@ -35,8 +35,8 @@
         </div>
 
         <p class="mt-5 text-center text-[12px] text-[#786E65]">
-            Prefer email &amp; password?
-            <a href="{{ route('login') }}" class="font-semibold text-[#B66A4B] hover:underline">Standard Sign In</a>
+            Business owner or staff member?
+            <a href="{{ route('login') }}" class="font-semibold text-[#B66A4B] hover:underline">Workspace Sign In</a>
         </p>
     </div>
 </div>

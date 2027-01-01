@@ -13,7 +13,6 @@ use App\Models\Tenant;
 use App\Models\TenantSubscription;
 use App\Models\User;
 use App\Services\BillingTaxService;
-use App\Services\Otp\SmsOtpProvider;
 use App\Services\OtpService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -136,11 +135,11 @@ class TapLoopSecurityAndProdSafetyTest extends TestCase
     {
         $originalEnv = app()['env'];
         app()['env'] = 'production';
-        config(['taploop.otp.provider' => 'log_dev', 'taploop.otp.dev_expose_code' => true]);
+        config(['taploop.otp.transport' => 'dev', 'taploop.otp.dev_expose_code' => true]);
 
         try {
             $this->expectException(RuntimeException::class);
-            app(OtpService::class)->issue('+919876543210', 'login', '127.0.0.1');
+            app(OtpService::class)->issue('guest@example.com', 'login', '127.0.0.1');
         } finally {
             app()['env'] = $originalEnv;
         }
@@ -229,8 +228,19 @@ class TapLoopSecurityAndProdSafetyTest extends TestCase
             app()['env'] = $originalEnv;
         }
 
-        // 4. SMS OTP provider throws cleanly without fake success when unconfigured
-        $this->expectException(RuntimeException::class);
-        app(SmsOtpProvider::class)->sendOtp('+919876543210', '123456');
+        // 4. Transactional Email OTP throws cleanly in production without fake success when unconfigured
+        app()['env'] = 'production';
+        config([
+            'taploop.otp.transport' => 'auto',
+            'taploop.otp.resend.api_key' => null,
+            'taploop.otp.https_api.url' => null,
+            'mail.default' => 'log',
+        ]);
+        try {
+            $this->expectException(RuntimeException::class);
+            app(OtpService::class)->resolveTransport();
+        } finally {
+            app()['env'] = $originalEnv;
+        }
     }
 }

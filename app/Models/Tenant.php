@@ -49,6 +49,9 @@ class Tenant extends Model
         'status',
         'is_approved',
         'is_published',
+        'winter_theme_enabled',
+        'winter_starts_at',
+        'winter_ends_at',
         'trial_ends_at',
         'onboarding_completed_at',
         'published_at',
@@ -62,6 +65,9 @@ class Tenant extends Model
         return [
             'is_approved' => 'boolean',
             'is_published' => 'boolean',
+            'winter_theme_enabled' => 'boolean',
+            'winter_starts_at' => 'date',
+            'winter_ends_at' => 'date',
             'trial_ends_at' => 'datetime',
             'onboarding_completed_at' => 'datetime',
             'published_at' => 'datetime',
@@ -404,7 +410,7 @@ class Tenant extends Model
             ],
             'restaurant' => [
                 'service_hours' => '12:00 PM – 11:30 PM Daily',
-                'table_ordering_note' => 'Browse our kitchen & bar menu below. Ask your server for today’s chef specials.',
+                'hospitality_note' => 'Browse our fresh dishes and house specials below.',
             ],
             default => [
                 'service_hours' => '8:00 AM – 9:30 PM Daily',
@@ -466,6 +472,23 @@ class Tenant extends Model
         $config['section_order'] = $order;
 
         return $config;
+    }
+
+    public function isWinterThemeActive(?\Carbon\CarbonInterface $now = null): bool
+    {
+        if (! $this->winter_theme_enabled) {
+            return false;
+        }
+
+        $today = ($now ?? now('Asia/Kolkata'))->startOfDay();
+        if ($this->winter_starts_at && $today->lt($this->winter_starts_at->copy()->startOfDay())) {
+            return false;
+        }
+        if ($this->winter_ends_at && $today->gt($this->winter_ends_at->copy()->endOfDay())) {
+            return false;
+        }
+
+        return true;
     }
 
     public function publicUrl(): string

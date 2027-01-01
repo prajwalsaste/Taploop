@@ -85,6 +85,10 @@ class PlanFeatureService
             return true;
         }
 
+        if (in_array($feature, ['customer_games', 'winter_theme'], true) && ! array_key_exists($feature, $plan->features ?? [])) {
+            return true;
+        }
+
         return $plan->hasFeature($feature);
     }
 
@@ -136,6 +140,8 @@ class PlanFeatureService
                     'digital_page' => true,
                     'qr_tags' => true,
                     'digital_menu' => true,
+                    'customer_games' => true,
+                    'winter_theme' => true,
                     'reviews_feedback' => true,
                     'digital_loyalty' => false,
                     'customer_crm' => false,
@@ -159,6 +165,8 @@ class PlanFeatureService
                     'digital_page' => true,
                     'qr_tags' => true,
                     'digital_menu' => true,
+                    'customer_games' => true,
+                    'winter_theme' => true,
                     'reviews_feedback' => true,
                     'digital_loyalty' => true,
                     'customer_crm' => true,
@@ -182,6 +190,8 @@ class PlanFeatureService
                     'digital_page' => true,
                     'qr_tags' => true,
                     'digital_menu' => true,
+                    'customer_games' => true,
+                    'winter_theme' => true,
                     'reviews_feedback' => true,
                     'digital_loyalty' => true,
                     'customer_crm' => true,

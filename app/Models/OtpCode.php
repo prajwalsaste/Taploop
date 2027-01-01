@@ -9,7 +9,9 @@ class OtpCode extends Model
     protected $fillable = [
         'tenant_id',
         'phone',
+        'email',
         'purpose',
+        'channel',
         'code_hash',
         'provider',
         'attempts',

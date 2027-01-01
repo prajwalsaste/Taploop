@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
 @section('title', 'Staff QR Scanner — TapLoop')
-@section('page_title', 'Counter QR Scanner & Loyalty POS')
+@section('page_title', 'Staff QR Loyalty Scanner')
 @section('page_subtitle', 'Scan membership QR codes or search by card code/phone to issue stamps & redeem rewards.')
 
 @section('content')

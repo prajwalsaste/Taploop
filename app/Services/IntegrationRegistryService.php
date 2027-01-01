@@ -10,6 +10,19 @@ class IntegrationRegistryService
 
         return [
             [
+                'key' => 'email_otp',
+                'name' => $defs['email_otp']['name'] ?? 'Transactional Email OTP',
+                'category' => 'Email & Verification',
+                'description' => 'Send 6-digit passwordless customer loyalty OTPs via HTTPS API (Resend) or Laravel SMTP.',
+                'configured' => (bool) (
+                    ! empty(config('taploop.otp.resend.api_key'))
+                    || (! empty(config('taploop.otp.https_api.url')) && ! empty(config('taploop.otp.https_api.api_key')))
+                    || in_array(config('mail.default'), ['smtp', 'ses', 'postmark', 'resend', 'failover'], true)
+                ),
+                'required_env' => ['RESEND_API_KEY', 'MAIL_FROM_ADDRESS', 'MAIL_MAILER'],
+                'contract' => 'App\\Services\\OtpService',
+            ],
+            [
                 'key' => 'apple_wallet',
                 'name' => $defs['apple_wallet']['name'] ?? 'Apple Wallet',
                 'category' => 'Mobile Wallets',
@@ -37,24 +50,6 @@ class IntegrationRegistryService
                 'contract' => 'Universal Links (.well-known/apple-app-site-association)',
             ],
             [
-                'key' => 'whatsapp',
-                'name' => $defs['whatsapp']['name'] ?? 'WhatsApp Business API',
-                'category' => 'Messaging & OTP',
-                'description' => 'Send verified OTP logins, reward unlock alerts, and birthday perks on WhatsApp.',
-                'configured' => (bool) (($defs['whatsapp']['enabled'] ?? false) && ($defs['whatsapp']['phone_number_id'] ?? null)),
-                'required_env' => ['WHATSAPP_ENABLED', 'WHATSAPP_PHONE_NUMBER_ID'],
-                'contract' => 'App\\Contracts\\MessagingGatewayInterface',
-            ],
-            [
-                'key' => 'sms',
-                'name' => $defs['sms']['name'] ?? 'Indian DLT SMS OTP Gateway (MSG91)',
-                'category' => 'Messaging & OTP',
-                'description' => 'Dispatch DLT-compliant SMS OTPs to +91 Indian mobile numbers via MSG91.',
-                'configured' => (bool) (config('taploop.otp.msg91.auth_key') && config('taploop.otp.msg91.template_id')),
-                'required_env' => ['OTP_PROVIDER', 'MSG91_AUTH_KEY', 'MSG91_TEMPLATE_ID'],
-                'contract' => 'App\\Contracts\\OtpProviderInterface',
-            ],
-            [
                 'key' => 'razorpay',
                 'name' => $defs['razorpay']['name'] ?? 'Razorpay Billing',
                 'category' => 'Payments',
@@ -62,15 +57,6 @@ class IntegrationRegistryService
                 'configured' => (bool) ($defs['razorpay']['enabled'] && $defs['razorpay']['key_id']),
                 'required_env' => ['RAZORPAY_ENABLED', 'RAZORPAY_KEY_ID'],
                 'contract' => 'App\\Contracts\\PaymentGatewayInterface',
-            ],
-            [
-                'key' => 'pos',
-                'name' => $defs['pos']['name'] ?? 'POS Connectors',
-                'category' => 'Point of Sale',
-                'description' => 'Sync itemized receipts and auto-match purchase references from retail POS systems.',
-                'configured' => (bool) ($defs['pos']['enabled'] && $defs['pos']['webhook_secret']),
-                'required_env' => ['POS_CONNECTOR_ENABLED', 'POS_WEBHOOK_SECRET'],
-                'contract' => 'App\\Contracts\\PosConnectorInterface',
             ],
         ];
     }

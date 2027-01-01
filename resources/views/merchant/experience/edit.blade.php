@@ -70,6 +70,7 @@
         showGoogleReview: {{ $config['show_google_review'] ? 'true' : 'false' }},
         showFeedback: {{ $config['show_feedback'] ? 'true' : 'false' }},
         showSocials: {{ $config['show_socials'] ? 'true' : 'false' }},
+        winterTheme: {{ old('winter_theme_enabled', $tenant->winter_theme_enabled) ? 'true' : 'false' }},
         order: @js($config['section_order']),
         labels: {
             hotel_services: 'Hotel Welcome & Services',
@@ -144,6 +145,29 @@
                     <option value="cormorant">Cormorant Garamond — Boutique Classic</option>
                     <option value="dm_sans">DM Sans — Modern Clean</option>
                 </select>
+            </div>
+
+            <div class="rounded-[12px] border border-sky-200/70 bg-sky-50/40 p-3.5 space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-[13px] font-semibold text-[#17211D]">Winter Wonderland Theme</p>
+                        <p class="text-[11px] text-[#66736D]">Subtle non-intrusive falling snowflakes on your guest page while preserving brand colors.</p>
+                    </div>
+                    <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#123C32]">
+                        <input type="checkbox" name="winter_theme_enabled" value="1" x-model="winterTheme" class="rounded border-stone-300 text-[#123C32]">
+                        <span x-text="winterTheme ? 'Enabled' : 'Off'"></span>
+                    </label>
+                </div>
+                <div x-show="winterTheme" x-cloak class="grid gap-2.5 sm:grid-cols-2">
+                    <div>
+                        <label class="tl-label">Auto Start Date (Optional)</label>
+                        <input type="date" name="winter_starts_at" value="{{ old('winter_starts_at', $tenant->winter_starts_at?->format('Y-m-d')) }}" class="tl-input mt-1 text-xs">
+                    </div>
+                    <div>
+                        <label class="tl-label">Auto End Date (Optional)</label>
+                        <input type="date" name="winter_ends_at" value="{{ old('winter_ends_at', $tenant->winter_ends_at?->format('Y-m-d')) }}" class="tl-input mt-1 text-xs">
+                    </div>
+                </div>
             </div>
         </div>
 

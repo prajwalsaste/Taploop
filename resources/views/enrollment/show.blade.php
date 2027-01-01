@@ -35,7 +35,7 @@
             </div>
         </div>
 
-        <div class="p-6" x-data="{ mode: '{{ old('mode', 'register') }}' }">
+        <div class="p-5 sm:p-6">
             @if ($errors->any())
                 <div class="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
                     {{ $errors->first() }}
@@ -64,67 +64,12 @@
                     </div>
                 @endif
             @else
-                <div class="grid grid-cols-2 gap-2 rounded-2xl bg-stone-100 p-1 text-xs font-semibold">
-                    <button type="button" @click="mode = 'register'" :class="mode === 'register' ? 'bg-white text-stone-950 shadow-2xs' : 'text-stone-600'" class="rounded-xl py-2 transition">
-                        New Member
-                    </button>
-                    <button type="button" @click="mode = 'login'" :class="mode === 'login' ? 'bg-white text-stone-950 shadow-2xs' : 'text-stone-600'" class="rounded-xl py-2 transition">
-                        Existing Wallet
-                    </button>
-                </div>
-
-                <form method="POST" action="{{ route('join.store', $token) }}" class="mt-5 space-y-3.5">
-                    @csrf
-                    <input type="hidden" name="mode" :value="mode">
-
-                    <div x-show="mode === 'register'" class="space-y-3.5">
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600">Your Name</label>
-                            <input name="name" type="text" value="{{ old('name') }}" :required="mode === 'register'"
-                                class="mt-1 w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm" placeholder="Samira Reyes">
-                        </div>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-stone-600">Mobile Number</label>
-                                <input name="phone" type="text" value="{{ old('phone') }}"
-                                    class="mt-1 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm" placeholder="+91 98765...">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-stone-600">Birthday (Opt)</label>
-                                <input name="birthday" type="date" value="{{ old('birthday') }}"
-                                    class="mt-1 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-xs">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-600">Email Address</label>
-                        <input name="email" type="email" value="{{ old('email') }}" :required="mode === 'login'"
-                            class="mt-1 w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm" placeholder="you@example.com">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-600">Password</label>
-                        <input name="password" type="password" required
-                            class="mt-1 w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm" placeholder="Minimum 8 characters">
-                    </div>
-
-                    <label x-show="mode === 'register'" class="flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs text-stone-600">
-                        <input type="checkbox" name="marketing_consent" value="1" class="mt-0.5 rounded text-emerald-600">
-                        <span>Optional: Send me exclusive offers and birthday rewards (separate from loyalty membership).</span>
-                    </label>
-
-                    <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 hover:bg-emerald-700">
-                        <span x-text="mode === 'register' ? 'Claim My Loyalty Card' : 'Sign In & Claim Card'"></span>
-                        <i data-lucide="arrow-right" class="h-4 w-4"></i>
-                    </button>
-                </form>
-
-                <div class="mt-4 border-t border-stone-100 pt-4 text-center">
-                    <a href="{{ route('customer.auth', ['join' => $program->enrollment_qr_token]) }}" class="text-xs font-bold text-emerald-700 hover:underline">
-                        Or sign in / recover card with Mobile OTP →
-                    </a>
-                </div>
+                <x-customer.otp-flow
+                    :join-token="$token"
+                    :tenant-slug="$tenant->slug"
+                    :tenant-name="$tenant->name"
+                    :show-recovery="true"
+                />
             @endauth
         </div>
     </div>

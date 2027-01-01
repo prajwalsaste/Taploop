@@ -18,7 +18,7 @@ class NotificationService
     {
         $this->safeNotify($customer, new TapLoopNotification(
             category: 'customer_verified',
-            title: 'Mobile Number Verified',
+            title: 'Email Address Verified',
             message: 'Your TapLoop loyalty wallet is verified and ready for stamp collection.',
             actionUrl: route('wallet.index'),
             actionLabel: 'Open Wallet',

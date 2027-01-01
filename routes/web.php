@@ -256,4 +256,5 @@ Route::prefix('wallet')
         Route::post('/privacy/consent', [PrivacyController::class, 'updateConsent'])->name('privacy.consent');
         Route::get('/privacy/export', [PrivacyController::class, 'exportData'])->name('privacy.export');
         Route::post('/privacy/delete-request', [PrivacyController::class, 'requestDeletion'])->name('privacy.delete');
+        Route::post('/migrate-mobile-card', [CustomerAuthController::class, 'migrateMobilePass'])->middleware('throttle:public-forms')->name('migrate_mobile');
     });

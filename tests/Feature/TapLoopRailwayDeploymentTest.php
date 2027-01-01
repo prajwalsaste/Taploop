@@ -59,8 +59,8 @@ class TapLoopRailwayDeploymentTest extends TestCase
             $this->get('/dev/mobile-testing')->assertStatus(404);
 
             $this->expectException(RuntimeException::class);
-            config(['taploop.otp.provider' => 'dev']);
-            app(OtpService::class)->resolveProvider();
+            config(['taploop.otp.transport' => 'dev']);
+            app(OtpService::class)->resolveTransport();
         } finally {
             app()['env'] = $originalEnv;
         }

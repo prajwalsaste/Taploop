@@ -46,7 +46,7 @@
             <div class="tl-card p-5">
                 <h3 class="text-sm font-bold text-stone-950">2. Camera Scanning &amp; HTTPS Requirement</h3>
                 <ul class="mt-2.5 space-y-2 text-stone-600 leading-relaxed">
-                    <li>• Storefront browsing, digital menus, loyalty wallet, mobile OTP login, Wi-Fi copy, and manual-code Staff POS work immediately over plain HTTP LAN (<code class="font-mono">{{ $lanBase }}</code>).</li>
+                    <li>• Storefront browsing, digital menus, loyalty wallet, email OTP login, Wi-Fi copy, and manual-code Staff Scanner work immediately over plain HTTP LAN (<code class="font-mono">{{ $lanBase }}</code>).</li>
                     <li>• Chrome on Android blocks <code class="font-mono">navigator.mediaDevices.getUserMedia()</code> (live camera QR scanner on <code class="font-mono">/staff/scanner</code>) on non-HTTPS LAN IPs.</li>
                     <li>• For temporary local camera testing on Android Chrome without public exposure, open <code class="font-mono">chrome://flags/#unsafely-treat-insecure-origin-as-secure</code>, add <code class="font-mono">{{ $lanBase }}</code>, and enable. Production deployments must serve via HTTPS.</li>
                 </ul>

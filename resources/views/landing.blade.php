@@ -79,7 +79,7 @@
                     Digital menus, NFC table hubs, and repeat-visit loyalty built for real counters.
                 </h1>
                 <p class="mt-4 max-w-xl text-base leading-relaxed text-stone-600">
-                    TapLoop connects physical NFC stands and printed QR codes to your branded mobile guest page—replacing paper punch cards, cutting menu reprinting, surfacing service feedback early, and giving owners verified visit visibility without changing your POS.
+                    TapLoop connects physical NFC stands and printed QR codes to your branded mobile guest page—replacing paper punch cards, cutting menu reprinting, surfacing service feedback early, and giving owners verified visit visibility at every counter.
                 </p>
 
                 <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -99,7 +99,7 @@
                         <dd class="mt-0.5 text-stone-500">Opens directly in Safari &amp; Chrome</dd>
                     </div>
                     <div>
-                        <dt class="font-semibold text-stone-900">Works With Any POS</dt>
+                        <dt class="font-semibold text-stone-900">Fast Stamp Verification</dt>
                         <dd class="mt-0.5 text-stone-500">Verify by QR scan or bill reference</dd>
                     </div>
                     <div>
@@ -388,9 +388,9 @@
             <div class="mt-6 space-y-2.5">
                 @php
                     $faqs = [
-                        ['q' => 'Does TapLoop require customers to install an app?', 'a' => 'No. NFC taps and QR scans open your branded customer hub directly in the mobile browser. Customers can view menus immediately and save their digital loyalty pass via mobile OTP or email.'],
+                        ['q' => 'Does TapLoop require customers to install an app?', 'a' => 'No. NFC taps and QR scans open your branded customer hub directly in the mobile browser. Customers can view menus immediately and save their digital loyalty pass via passwordless email OTP.'],
                         ['q' => 'Can a public table QR or hotel room QR be abused to award stamps or submit fake room requests?', 'a' => 'No. Public tags only open your public storefront and count visits. Loyalty stamps can only be issued by authenticated staff, and hotel service requests require verifying an active Stay Access Code issued at check-in.'],
-                        ['q' => 'Does TapLoop work alongside our existing POS?', 'a' => 'Yes. Staff can scan the customer card and optionally enter the POS bill number and INR amount—our backend blocks duplicate bill references automatically.'],
+                        ['q' => 'How do staff prevent duplicate stamp claims on the same receipt?', 'a' => 'Staff can scan the customer QR pass and optionally enter the receipt number and INR amount—our backend blocks duplicate purchase references automatically.'],
                         ['q' => 'Do you incentivize Google reviews or hide negative ratings?', 'a' => 'No. Private feedback goes directly to your management inbox, while your official Google review link is shown separately without rewards or gating.'],
                     ];
                 @endphp

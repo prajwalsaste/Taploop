@@ -50,7 +50,9 @@ class SubscriptionPlan extends Model
         return [
             'digital_page' => 'Digital Business Page',
             'qr_tags' => 'NFC & QR Tags',
-            'digital_menu' => 'Digital Menu Builder',
+            'digital_menu' => 'View-Only Digital Menu',
+            'customer_games' => 'Customer Mini Games',
+            'winter_theme' => 'Winter Wonderland Theme',
             'reviews_feedback' => 'Reviews & Private Feedback',
             'digital_loyalty' => 'Digital Loyalty Cards',
             'customer_crm' => 'Customer CRM & Exports',

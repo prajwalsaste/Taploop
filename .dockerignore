@@ -19,8 +19,12 @@ storage/framework/views/*
 storage/logs/*
 database/*.sqlite*
 tests
+scripts
 .phpunit*
-tmp
+.editorconfig
+.gitattributes
+*.md
 *.log
 *.sql
 *.dump
+tmp

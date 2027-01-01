@@ -22,7 +22,6 @@
         "alpinejs": "^3.17.6",
         "chart.js": "^4.6.3",
         "html5-qrcode": "^2.3.9",
-        "lucide": "^1.94.0",
-        "qrcode": "^1.5.4"
+        "lucide": "^1.94.0"
     }
 }
