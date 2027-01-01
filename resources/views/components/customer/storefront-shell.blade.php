@@ -338,6 +338,7 @@
             {{-- A. Clean Cover Photograph (Zero gradient overlay, zero marketing text) --}}
             @if ($tenant->cover_image_url)
                 <div
+                    data-tl-winter-cover
                     x-show="isPreview && typeof showCover !== 'undefined' ? showCover : @js($initialShowCover)"
                     class="h-[184px] w-full overflow-hidden bg-[#E5E2DC] sm:h-[200px]"
                 >
@@ -349,6 +350,7 @@
                 </div>
             @else
                 <div
+                    data-tl-winter-cover
                     x-show="isPreview && typeof showCover !== 'undefined' ? showCover : @js($initialShowCover)"
                     class="h-[140px] w-full sm:h-[156px]"
                     :style="{ backgroundColor: isPreview && typeof primaryColor !== 'undefined' ? primaryColor : @js($primaryHex) }"
@@ -443,6 +445,20 @@
                                 <span class="min-w-0 flex-1 text-[16px] font-medium text-[#171717]">{{ $isHotel ? 'View Dining Menu' : 'View Menu' }}</span>
                                 <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-[#9CA3AF]"></i>
                             </button>
+                            @if ($hasGames)
+                                <button
+                                    type="button"
+                                    @click="openSheet('games')"
+                                    data-taploop-play-games
+                                    class="flex min-h-[60px] w-full items-center gap-3.5 rounded-[14px] border border-black/[0.06] bg-white px-3.5 py-2.5 text-left shadow-[0_1px_3px_rgba(17,24,20,0.04)] transition duration-150 hover:bg-[#FCFCFB] active:scale-[0.985]"
+                                >
+                                    <span class="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full bg-[#F0E8FC] text-[#8254DC]">
+                                        <i data-lucide="gamepad-2" class="h-[20px] w-[20px]"></i>
+                                    </span>
+                                    <span class="min-w-0 flex-1 text-[16px] font-medium text-[#171717]">Play Games</span>
+                                    <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-[#9CA3AF]"></i>
+                                </button>
+                            @endif
                         @elseif ($sectionKey === 'wifi')
                             <button
                                 type="button"
@@ -615,17 +631,6 @@
                             <i data-lucide="x" class="h-3 w-3"></i>
                         </button>
                     </div>
-
-                    @if ($hasGames)
-                        <button
-                            type="button"
-                            @click="openSheet('games')"
-                            class="inline-flex items-center gap-1.5 rounded-full border border-black/[0.06] bg-white/90 px-3 py-1 text-[10.5px] font-semibold text-[#123C32] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition hover:bg-white active:scale-[0.97]"
-                        >
-                            <i data-lucide="gamepad-2" class="h-3 w-3"></i>
-                            <span>Mini Games</span>
-                        </button>
-                    @endif
                 </div>
             @endif
 

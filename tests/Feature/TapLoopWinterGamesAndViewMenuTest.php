@@ -29,7 +29,8 @@ class TapLoopWinterGamesAndViewMenuTest extends TestCase
         $res = $this->get('/b/verve-roasters');
         $res->assertOk()
             ->assertSee('View Menu')
-            ->assertSee('Mini Games')
+            ->assertSee('Play Games')
+            ->assertDontSee('<span>Mini Games</span>', false)
             ->assertSee('loading="lazy"', false)
             ->assertDontSee('Place Order')
             ->assertDontSee('Add to Order');
@@ -42,7 +43,18 @@ class TapLoopWinterGamesAndViewMenuTest extends TestCase
         $owner = User::where('email', 'maya@ververoasters.com')->firstOrFail();
         $tenant = Tenant::where('slug', 'verve-roasters')->firstOrFail();
 
-        $this->assertFalse($tenant->isWinterThemeActive());
+        $this->assertTrue($tenant->isWinterThemeActive());
+
+        // Disable toggle cleanly first
+        $this->actingAs($owner)->put(route('merchant.experience.update'), [
+            'name' => $tenant->name,
+            'tagline' => $tenant->tagline,
+            'primary_color' => $tenant->primary_color,
+            'accent_color' => $tenant->accent_color,
+            'winter_theme_enabled' => '0',
+            'action' => 'publish',
+        ])->assertRedirect();
+        $this->assertFalse($tenant->fresh()->isWinterThemeActive());
 
         // Enable Winter Wonderland within active dates
         $this->actingAs($owner)->put(route('merchant.experience.update'), [
@@ -58,13 +70,13 @@ class TapLoopWinterGamesAndViewMenuTest extends TestCase
 
         $tenant->refresh();
         $this->assertTrue($tenant->isWinterThemeActive());
-        $this->get('/b/verve-roasters')->assertOk()->assertSee('snowCanvas');
+        $this->get('/b/verve-roasters')->assertOk()->assertSee('snowCanvas')->assertSee('data-winter-active="1"', false);
 
         // Future start date prevents activation early
         $tenant->update(['winter_starts_at' => now('Asia/Kolkata')->addDays(3)]);
         $this->assertFalse($tenant->fresh()->isWinterThemeActive());
 
-        // Disable toggle cleanly
+        // Disable toggle cleanly again
         $this->actingAs($owner)->put(route('merchant.experience.update'), [
             'name' => $tenant->name,
             'tagline' => $tenant->tagline,

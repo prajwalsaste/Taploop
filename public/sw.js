@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_VERSION = 'taploop-static-v1';
+const CACHE_VERSION = 'taploop-static-v2';
 
 const PRECACHE_ASSETS = [
     '/offline.html',

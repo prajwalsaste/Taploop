@@ -115,6 +115,7 @@ class CommercialPlatformSeeder extends Seeder
             $verve->update([
                 'is_approved' => true,
                 'is_published' => true,
+                'winter_theme_enabled' => true,
                 'published_at' => $verve->published_at ?? now()->subDays(15),
                 'description' => 'Specialty single-origin coffee bar, cold-fermented brews, and warm sourdough viennoiserie roasted fresh every morning.',
                 'google_review_url' => 'https://g.page/r/verve-roasters-demo/review',
